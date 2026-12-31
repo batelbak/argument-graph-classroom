@@ -116,3 +116,29 @@ def test_req_nfr_28_database_unavailable(chain, app, monkeypatch):  # type: igno
     monkeypatch.setattr(app.state.svc.graph, "debate_view", down)
     r = chain["pro"].get(f"/api/debates/{chain['id']}")
     assert r.status_code == 503 and r.json()["error"]["code"] == "SERVICE_UNAVAILABLE"
+
+
+def test_req_nfr_24_secure_cookie_when_https(db, clock, tmp_path):  # type: ignore[no-untyped-def]
+    from fastapi.testclient import TestClient
+
+    from app.config import Settings
+    from app.main import create_app
+
+    url = "sqlite:///" + (tmp_path / "test.db").as_posix()
+    c = TestClient(
+        create_app(Settings(database_url=url, cookie_secure=True), db, clock), base_url="https://testserver"
+    )
+    c.headers["X-CSRF-Token"] = c.get("/api/csrf").json()["csrf_token"]
+    c.post(
+        "/api/auth/register",
+        json={
+            "display_name": "D",
+            "email": "d@example.org",
+            "password": "secret123",
+            "role": "PARTICIPANT",
+            "privacy_accepted": True,
+        },
+    )
+    r = c.post("/api/auth/login", json={"email": "d@example.org", "password": "secret123"})
+    session = next(h for h in r.headers.get_list("set-cookie") if h.startswith("db_session="))
+    assert "Secure" in session

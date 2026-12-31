@@ -16,9 +16,9 @@ Version 1.0 (beta, 2026-12-31). Task IDs T-14 and T-16 in `system-design.md` sec
   - _Requirements: REQ-NFR-17_
 - [ ] 7. Load script, 20 users, 95th percentile under 500 ms
   - _Requirements: REQ-NFR-3_
-- [ ] 8. Coverage limits (`pytest --cov`, 95% for `app/domain`, 80% overall)
+- [ ] 8. Enforce the coverage limits in CI (`pytest --cov`, 95% for `app/domain`, 80% overall); measured on 2026-12-31: 87% overall, 99% in `app/domain`
   - _Requirements: REQ-NFR-19_
-- [ ] 9. Git repository, remote backup and CI on Windows and Ubuntu (lint, tests, secret scan, `pip-audit`)
+- [ ] 9. CI on Windows and Ubuntu (lint, tests, secret scan, `pip-audit`); the Git repository and the GitHub remote exist since 2026-12-31
   - _Requirements: REQ-NFR-4, REQ-NFR-12, REQ-NFR-20, REQ-NFR-21_
 - [ ] 10. Kiro hooks: lint on save, traceability check, diagram export (`non-functional/design.md` section 7)
 - [ ] 11. T-16 Demo deployment: `Dockerfile`, host, HTTPS, proxy settings (`system-design.md` section 11)

@@ -6,7 +6,7 @@ Status: requirements v1.1, design v1.0, tasks v1.0 (beta, 2026-12-31). The Tests
 
 | Requirement | Title | Priority | Spec | Business rules | Design section | Tasks | Tests |
 |---|---|---|---|---|---|---|---|
-| REQ-ARG-1 | Add argument | Must | `argument-graph` | BR-4, BR-7, BR-10 | argument-graph §4, §5.1, §6 | T-8 | `test_arguments` |
+| REQ-ARG-1 | Add argument | Must | `argument-graph` | BR-4, BR-7, BR-10 | argument-graph §4, §5.1, §6 | T-8 | `test_arguments`, `test_pages` |
 | REQ-ARG-2 | Validate argument text | Must | `argument-graph` | BR-9 | argument-graph §4, §5.1, §6 | T-8 | `test_arguments` |
 | REQ-ARG-3 | Validate target | Must | `argument-graph` | BR-7 | argument-graph §4, §5.1, §6 | T-8 | `test_arguments` |
 | REQ-ARG-4 | Enforce side and relation rules | Must | `argument-graph` | BR-20, BR-15 | argument-graph §3.1, §4 | T-4, T-8 | `test_arguments`, `test_tree_rules` |
@@ -20,7 +20,7 @@ Status: requirements v1.1, design v1.0, tasks v1.0 (beta, 2026-12-31). The Tests
 | REQ-ARG-12 | Reject invalid weight value | Must | `argument-graph` | BR-10 | argument-graph §4, §5.1 | T-9 | `test_arguments` |
 | REQ-ARG-13 | Central claim weight is fixed | Must | `argument-graph` | BR-11 | argument-graph §4, §5.1 | T-9 | `test_arguments` |
 | REQ-ARG-14 | Hide weights while open | Should | `argument-graph` | BR-18 | argument-graph §5.2 | T-9 | `test_arguments` |
-| REQ-ARG-15 | Show the argument graph | Must | `argument-graph` | BR-7 | argument-graph §5.3, §5.4 | T-11 | `test_arguments` |
+| REQ-ARG-15 | Show the argument graph | Must | `argument-graph` | BR-7 | argument-graph §5.3, §5.4 | T-11 | `test_arguments`, `test_pages` |
 | REQ-ARG-16 | Distinguish support and attack, and sides, without color alone | Must | `argument-graph` | - | argument-graph §5.3, §5.4 | T-11 | `test_quality` |
 | REQ-ARG-17 | Empty graph | Should | `argument-graph` | BR-3 | argument-graph §5.3, §5.4 | T-11 | `test_arguments` |
 | REQ-ARG-18 | Reject a write that breaks the tree | Must | `argument-graph` | BR-7 | argument-graph §3.2 | T-4, T-8 | `test_dfquad`, `test_tree_rules` |
@@ -56,7 +56,7 @@ Status: requirements v1.1, design v1.0, tasks v1.0 (beta, 2026-12-31). The Tests
 | REQ-CALC-14 | Show stored values for a closed debate | Must | `dfquad-result` | BR-19 | dfquad-result §4 | T-10 | `test_results` |
 | REQ-DEB-1 | Create debate | Must | `auth-and-debates` | BR-3, BR-5, BR-11 | auth-and-debates §4.3 | T-7 | `test_debates` |
 | REQ-DEB-2 | Reject invalid debate values | Must | `auth-and-debates` | - | auth-and-debates §3.3 | T-7 | `test_debates` |
-| REQ-DEB-3 | Assign participant to a team | Must | `auth-and-debates` | BR-2, BR-4 | auth-and-debates §4.3 | T-7 | `test_debates` |
+| REQ-DEB-3 | Assign participant to a team | Must | `auth-and-debates` | BR-2, BR-4 | auth-and-debates §4.3 | T-7 | `test_debates`, `test_pages` |
 | REQ-DEB-4 | Reject unknown participant | Must | `auth-and-debates` | BR-1, BR-4 | auth-and-debates §4.3 | T-7 | `test_debates` |
 | REQ-DEB-5 | List debates | Must | `auth-and-debates` | - | auth-and-debates §4.3 | T-7 | `test_debates` |
 | REQ-DEB-6 | Members only | Must | `auth-and-debates` | - | auth-and-debates §4.3; system-design §1.3 | T-7 | `test_quality` |
@@ -107,8 +107,8 @@ Status: requirements v1.1, design v1.0, tasks v1.0 (beta, 2026-12-31). The Tests
 | REQ-NFR-20 | Reproducible setup | Must | `non-functional` | - | non-functional §2 | T-1, T-15, T-16 | |
 | REQ-NFR-21 | Supported platforms | Should | `non-functional` | - | non-functional §2 | T-14 | |
 | REQ-NFR-22 | Dependency and license record | Must | `non-functional` | - | non-functional §2 | T-14 | `test_quality` |
-| REQ-NFR-23 | Data retention | Should | `non-functional` | - | non-functional §2 | T-15 | |
-| REQ-NFR-24 | Secure cookie over HTTPS | Should | `non-functional` | - | non-functional §2 | T-5, T-16 | |
+| REQ-NFR-23 | Data retention | Should | `non-functional` | - | non-functional §2 | T-15 | `test_cli` |
+| REQ-NFR-24 | Secure cookie over HTTPS | Should | `non-functional` | - | non-functional §2 | T-5, T-16 | `test_security` |
 | REQ-NFR-25 | CSRF protection | Must | `non-functional` | - | non-functional §2 | T-5 | `test_security` |
 | REQ-NFR-26 | No secrets in logs | Must | `non-functional` | - | non-functional §2 | T-5 | `test_security` |
 | REQ-NFR-27 | No tracking | Must | `non-functional` | - | non-functional §2 | T-14 | `test_security` |

@@ -125,7 +125,7 @@ Tool calls are logged without secrets or argument text in `logs/mcp_calls.log`.
 7. **The MCP server uses `mcp` 1.x** (pinned below 2, where `FastMCP` was renamed). The Kiro configuration file is not created and the live demonstration in Kiro has not been recorded.
 8. **The DF-QuAD formulas were not yet compared with the paper by hand.** The engine follows BR-12 to BR-17 and agrees with the Skill's independent reference implementation, but the source check (`system-design.md` section 8, item 8) is open.
 9. **Only tested on Windows.** No Linux run, no CI.
-10. **The project folder is not a Git repository yet,** so there is no remote backup (`tech.md` requires one before each milestone).
+10. **No CI yet.** The code is on GitHub (`batelbak/argument-graph-classroom`), but lint and tests run only on the team's machine.
 11. Fixed during the beta: `wipe-data` failed because `nodes.target_id` is `ON DELETE RESTRICT`; it now deletes arguments leaves first, and `test_req_nfr_23_wipe_data_empties_every_table` covers it.
 12. Tests print a `StarletteDeprecationWarning` from the test client; it has no effect on the results.
 
@@ -133,12 +133,12 @@ Tool calls are logged without secrets or argument text in `logs/mcp_calls.log`.
 
 | Item | Requirements | Task |
 |---|---|---|
-| Put the project in Git, push to the remote, back up before each milestone | REQ-NFR-12, tech.md | non-functional 9 |
+| Push to GitHub before each milestone (repository created 2026-12-31) | tech.md | non-functional 9 |
 | CI on Windows and Ubuntu: lint, tests, secret scan, `pip-audit` | REQ-NFR-4, 12, 21 | non-functional 9 |
 | Playwright: journey, graph time, 1280 and 360 px, no external requests | REQ-NFR-2, 16, 18, 27 | non-functional 5 |
 | Accessibility scan and keyboard test | REQ-NFR-17 | non-functional 6 |
 | Load test with 20 users | REQ-NFR-3 | non-functional 7 |
-| Coverage limits | REQ-NFR-19 | non-functional 8 |
+| Enforce the coverage limits in CI (measured: 87% overall, 99% in `app/domain`) | REQ-NFR-19 | non-functional 8 |
 | Concurrency test for delete and add-child | REQ-ARG-23 | argument-graph 2.1 |
 | Delete confirmation, HTMX partial updates, loading states | ui.md, D-2, REQ-NFR-18 | argument-graph 2.2, auth-and-debates 4.1 |
 | Paper check of BR-12, BR-13 and the citation | BR-12, BR-13 | dfquad-result 1.1 |
@@ -154,9 +154,10 @@ Run on 2026-12-31, Windows 11, Python 3.12.3, from a fresh `uv sync`:
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 159 passed, 0 failed (1 deprecation warning from the test client) |
+| `uv run pytest` | 164 passed, 0 failed (1 deprecation warning from the test client) |
+| `uv run pytest --cov=app --cov=mcp_server` | 87% of statements overall; `app/domain` 99% (dfquad 100%, tree 97%); lowest: `app/web/pages.py` 62%, `app/cli.py` 34% |
 | `uv run ruff check` | All checks passed |
-| `scripts/check_traceability.py` | 110 requirements, 97 with at least one test; 6 Must requirements without a test: REQ-NFR-2, 4, 14, 17, 19, 20 (see Remaining work) |
+| `scripts/check_traceability.py` | 110 requirements, 99 with at least one test; 6 Must requirements without a test: REQ-NFR-2, 4, 14, 17, 19 (coverage measured, not yet enforced), 20 (see Remaining work) |
 | Manual end-to-end run | `alembic upgrade head`, `seed-demo`, `uvicorn` on port 8765; over HTTP: health check, login, preview 0.56, all pages and static files, close through the HTML form, participant sees Pro, 0.56 and "weakened" |
 
 The Skill-generated scenario tests (`tests/unit/test_scenario_*.py`) were run against the engine for the first time in the beta: all 12 pass, so the engine agrees with the Skill's independent reference implementation on the three scenarios.
