@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 EMAIL = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -16,14 +16,6 @@ class RegisterIn(Strict):
     email: Annotated[str, Field(max_length=254, pattern=EMAIL)]
     password: Annotated[str, Field(min_length=8, max_length=128)]
     role: Literal["FACILITATOR", "PARTICIPANT"]
-    privacy_accepted: bool
-
-    @field_validator("privacy_accepted")
-    @classmethod
-    def _accepted(cls, v: bool) -> bool:
-        if v is not True:
-            raise ValueError("the privacy notice must be accepted")
-        return v
 
 
 class LoginIn(Strict):

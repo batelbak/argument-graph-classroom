@@ -1,4 +1,4 @@
-"""HTML pages (Jinja2, Hebrew, RTL). They call the same services as /api (tech.md)."""
+"""HTML pages (Jinja2, English). They call the same services as /api (tech.md)."""
 
 import math
 
@@ -12,7 +12,7 @@ from app.domain.rules import implied_relation
 from app.repositories.users import User
 from app.services.errors import AppError
 from app.web.api import set_session_cookies
-from app.web.errors import HEBREW
+from app.web.errors import MESSAGES
 from app.web.schemas import ArgumentEditIn, ArgumentIn, DebateIn, LoginIn, MemberIn, RegisterIn
 from app.web.security import (
     SESSION_COOKIE,
@@ -41,7 +41,7 @@ async def _form(request: Request) -> dict:
     return {k: v for k, v in (await request.form()).items() if k != "csrf_token"}
 
 
-OK_TEXT = {"assigned": "המשתתף נוסף לקבוצה.", "added": "הטיעון נוסף לדיון."}
+OK_TEXT = {"assigned": "The participant was added to the team.", "added": "Your argument was added."}
 
 
 def _back(debate_id: int, error: str | None = None, ok: str | None = None) -> RedirectResponse:
@@ -66,7 +66,6 @@ def register_page(request: Request) -> Response:
 @router.post("/register", dependencies=[Depends(register_rate_limit), Depends(csrf_check)])
 async def register_submit(request: Request) -> Response:
     form = await _form(request)
-    form["privacy_accepted"] = form.get("privacy_accepted") == "on"
     try:
         data = RegisterIn(**form)
         svc(request).auth.register(data.display_name, data.email, data.password, data.role)
@@ -184,7 +183,7 @@ def debate_page(
         d=view,
         graph=graph,
         strengths=strengths,
-        error=HEBREW.get(error or "", None),
+        error=MESSAGES.get(error or "", None),
         ok=OK_TEXT.get(ok or "", None),
         **tree,
     )

@@ -38,7 +38,6 @@ def test_req_nfr_8_cookie_flags(anon):  # type: ignore[no-untyped-def]
             "email": "d@example.org",
             "password": "secret123",
             "role": "PARTICIPANT",
-            "privacy_accepted": True,
         },
     )
     r = anon.post("/api/auth/login", json={"email": "d@example.org", "password": "secret123"})
@@ -67,7 +66,7 @@ def test_req_nfr_11_sql_text_stored_literally(debate):  # type: ignore[no-untype
 
 def test_req_nfr_15_hebrew_rtl(anon):  # type: ignore[no-untyped-def]
     for path in ("/login", "/register"):
-        assert '<html lang="he" dir="rtl">' in anon.get(path).text
+        assert '<html lang="en" dir="ltr">' in anon.get(path).text
 
 
 def test_req_nfr_25_csrf_required(make_user):  # type: ignore[no-untyped-def]
@@ -136,7 +135,6 @@ def test_req_nfr_24_secure_cookie_when_https(db, clock, tmp_path):  # type: igno
             "email": "d@example.org",
             "password": "secret123",
             "role": "PARTICIPANT",
-            "privacy_accepted": True,
         },
     )
     r = c.post("/api/auth/login", json={"email": "d@example.org", "password": "secret123"})

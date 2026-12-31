@@ -52,7 +52,6 @@ def make_user(app) -> Callable[..., TestClient]:  # type: ignore[no-untyped-def]
                 "email": email,
                 "password": PASSWORD,
                 "role": role,
-                "privacy_accepted": True,
             },
         )
         assert r.status_code == 201, r.text

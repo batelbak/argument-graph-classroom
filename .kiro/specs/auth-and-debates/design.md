@@ -44,7 +44,7 @@ An unauthenticated HTML request is redirected with 303 to `/login?next=<path>`. 
 | Endpoint | Request body | Success | Requirements |
 |---|---|---|---|
 | `GET /api/csrf` | none | 200 `{ "csrf_token": "..." }` and cookie `db_csrf` | NFR-25 |
-| `POST /api/auth/register` | `{ "display_name", "email", "password", "role", "privacy_accepted" }` | 201 `{ "id", "display_name", "email", "role" }` | AUTH-1, 2, 10, 11 |
+| `POST /api/auth/register` | `{ "display_name", "email", "password", "role" }` | 201 `{ "id", "display_name", "email", "role" }` | AUTH-1, 2, 10, 11 |
 | `POST /api/auth/login` | `{ "email", "password" }` | 200 user object, cookies `db_session` and a new `db_csrf` | AUTH-4, 5, 6, 10 |
 | `POST /api/auth/logout` | none | 204, session cookie cleared | AUTH-7 |
 | `GET /api/me` | none | 200 user object | AUTH-4, 9 |
@@ -61,7 +61,6 @@ An unauthenticated HTML request is redirected with 303 to `/login?next=<path>`. 
 | `email` | Trimmed, lower case, at most 254 characters, matches `local@domain.tld` without spaces | AUTH-2, AUTH-10, A-13 |
 | `password` | 8 to 128 characters. The upper limit bounds hashing cost. | AUTH-2, A-2 |
 | `role` | `FACILITATOR` or `PARTICIPANT` | AUTH-2, BR-1 |
-| `privacy_accepted` | Must be `true` | AUTH-2, AUTH-3 |
 | `title` | Trimmed, 1 to 100 characters | DEB-2, A-10 |
 | `claim` | Trimmed, 1 to 500 characters | DEB-2, A-10 |
 | `side` | `PRO` or `CON` | DEB-3 |
@@ -95,7 +94,7 @@ class DebateService:
 - `authenticate`: if no row exists for the token hash, or `now - last_seen_at >= 60 min`, the row is deleted and the request is unauthenticated (REQ-AUTH-8). Otherwise `last_seen_at = now` on every request, so the idle time is exact (system design 4.2).
 
 ### 4.2 Privacy notice
-The registration template shows the four items of REQ-AUTH-3 in Hebrew: stored data (name, email, role, team, argument text), who sees it (the debate's facilitator and participants), retention (until the end of the course semester, then deleted) and the contact email. The contact email comes from setting `CONTACT_EMAIL` and is the same address that the README publishes (A-12). The form cannot be submitted without the checkbox, and the server checks it again.
+The registration template shows the four items of REQ-AUTH-3: stored data (name, email, role, team, argument text), who sees it (the debate's facilitator and participants), retention (until the end of the course semester, then deleted) and the contact email. The contact email comes from setting `CONTACT_EMAIL` and is the same address that the README publishes (A-12). The notice is shown next to the form; there is no acceptance checkbox (requirements v1.2).
 
 ### 4.3 Debates
 - `create` inserts the debate and its claim node (`kind = CLAIM`, `base_weight = 0.5`) in one transaction. Teams are the fixed sides Pro and Con (system design D-4) (REQ-DEB-1).
@@ -105,7 +104,7 @@ The registration template shows the four items of REQ-AUTH-3 in Hebrew: stored d
 - The closed debate page is rendered from the same template with all edit controls left out when `status = CLOSED` (REQ-DEB-11).
 
 ### 4.4 Closing
-The owner clicks "Close debate". A native `<dialog>` states in Hebrew that closing cannot be undone and that the result becomes visible to the participants. Only "Confirm" sends the request. "Cancel" sends nothing (REQ-DEB-8).
+The owner clicks "Close debate". A native `<dialog>` states that closing cannot be undone and that the result becomes visible to the participants. Only "Confirm" sends the request. "Cancel" sends nothing (REQ-DEB-8).
 
 `close` runs in one `BEGIN IMMEDIATE` transaction: check member, owner and `OPEN` -> load all nodes -> `ResultService.build_snapshot(nodes)` -> insert `results` and `result_nodes` -> set `status = CLOSED`, `closed_at = now` -> commit (REQ-DEB-7). Any exception rolls back, so the debate stays `OPEN` with no result (REQ-DEB-9). Because the write lock is held from the start, a concurrent add either completes before the close or sees `CLOSED` (REQ-DEB-12, system design section 5).
 

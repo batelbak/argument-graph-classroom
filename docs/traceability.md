@@ -99,7 +99,7 @@ Status: requirements v1.1, design v1.0, tasks v1.0 (beta, 2026-12-31). The Tests
 | REQ-NFR-12 | No secrets in the repository | Must | `non-functional` | - | non-functional §2 | T-14 | `test_quality` |
 | REQ-NFR-13 | Minimal personal data | Must | `non-functional` | - | non-functional §2 | T-14 | `test_quality` |
 | REQ-NFR-14 | Synthetic data only | Must | `non-functional` | - | non-functional §2 | T-14, T-15 | |
-| REQ-NFR-15 | Hebrew and right-to-left | Must | `non-functional` | - | non-functional §2 | T-6 | `test_security` |
+| REQ-NFR-15 | English and left-to-right | Must | `non-functional` | - | non-functional §2 | T-6 | `test_security` |
 | REQ-NFR-16 | Responsive layout | Should | `non-functional` | - | non-functional §2 | T-6 | |
 | REQ-NFR-17 | Contrast and keyboard access | Must | `non-functional` | - | non-functional §2 | T-11, T-14 | |
 | REQ-NFR-18 | Clear states | Should | `non-functional` | - | non-functional §2 | T-6 | |

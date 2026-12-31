@@ -1,31 +1,31 @@
 {% extends "base.html" %}
-{% block title %}כניסה - DebateBoard{% endblock %}
+{% block title %}Log in - DebateBoard{% endblock %}
 {% block content %}
 <div class="auth">
   <section class="auth-hero">
-    <p class="eyebrow" style="color:#c7d2fe">ברוכים הבאים</p>
-    <h1>דיונים שאפשר לראות, להבין ולהכריע</h1>
-    <p>כל טיעון נכנס לגרף אחד: מי תומך במי ומי תוקף את מי. בסוף הדיון החוזק של כל עמדה מחושב בשיטה שקופה וקבועה מראש.</p>
-    <ul><li>גרף טיעונים חי לכל הכיתה</li><li>הכרעה מוסברת בשיטת DF-QuAD</li><li>משוב אישי לכל משתתף</li></ul>
+    <p class="eyebrow" style="color:#c7d2fe">Welcome</p>
+    <h1>Debates you can see, follow and decide</h1>
+    <p>Every argument goes into one graph: who supports whom and who attacks whom. When the debate ends, the strength of each side is calculated with a transparent method fixed in advance.</p>
+    <ul><li>A live argument graph for the whole class</li><li>An explained decision with DF-QuAD</li><li>Personal feedback for every participant</li></ul>
   </section>
   <section class="auth-form">
-    <h2>כניסה לחשבון</h2>
-    {% if registered %}<p class="ok" role="status">ההרשמה הצליחה. אפשר להתחבר.</p>{% endif %}
+    <h2>Log in</h2>
+    {% if registered %}<p class="ok" role="status">You are registered. You can log in now.</p>{% endif %}
     {% if error == "TOO_MANY_ATTEMPTS" %}
-    <p class="err" role="alert">יותר מדי ניסיונות כושלים. נסו שוב בעוד 15 דקות.</p>
+    <p class="err" role="alert">Too many failed attempts. Try again in 15 minutes.</p>
     {% elif error %}
-    <p class="err" role="alert">האימייל או הסיסמה שגויים.</p>
+    <p class="err" role="alert">The email or password is wrong.</p>
     {% endif %}
     <form method="post" action="/login">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="next" value="{{ next }}">
-      <label for="email">אימייל</label>
-      <input id="email" name="email" type="email" required autocomplete="username" dir="ltr">
-      <label for="password">סיסמה</label>
-      <input id="password" name="password" type="password" required autocomplete="current-password" dir="ltr">
-      <button type="submit" style="width:100%">כניסה</button>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+      <button type="submit" style="width:100%">Log in</button>
     </form>
-    <p class="muted">אין לך חשבון? <a href="/register">להרשמה</a></p>
+    <p class="muted">No account yet? <a href="/register">Register</a></p>
   </section>
 </div>
 {% endblock %}

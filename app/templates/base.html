@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,10 +7,10 @@
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
-  <a class="skip" href="#main">דילוג לתוכן</a>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="/" aria-label="DebateBoard, דף הבית">
+      <a class="brand" href="/" aria-label="DebateBoard home">
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="11" fill="#4338ca"/>
           <path d="M20 10 L11 27 M20 10 L29 27 M11 27 L29 27" stroke="#c7d2fe" stroke-width="2.2" fill="none"/>
@@ -20,14 +20,14 @@
         DebateBoard
       </a>
       {% if user %}
-      <nav aria-label="ניווט ראשי">
-        <a href="/debates">הדיונים שלי</a>
-        {% if user.role == "FACILITATOR" %}<a href="/debates/new">דיון חדש</a>{% endif %}
+      <nav aria-label="Main">
+        <a href="/debates">My debates</a>
+        {% if user.role == "FACILITATOR" %}<a href="/debates/new">New debate</a>{% endif %}
         <span class="who"><span class="avatar" aria-hidden="true">{{ user.display_name[:1] }}</span>
-          {{ user.display_name }} · {{ "מנחה" if user.role == "FACILITATOR" else "משתתף" }}</span>
+          {{ user.display_name }} · {{ "Facilitator" if user.role == "FACILITATOR" else "Participant" }}</span>
         <form method="post" action="/logout" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button type="submit" class="link">יציאה</button>
+          <button type="submit" class="link">Log out</button>
         </form>
       </nav>
       {% endif %}
@@ -36,7 +36,7 @@
   <main id="main">
     {% block content %}{% endblock %}
   </main>
-  <footer class="foot">DebateBoard · פרויקט בקורס Spec-Driven Development · ההכרעה מחושבת בשיטת DF-QuAD</footer>
+  <footer class="foot">DebateBoard · Spec-Driven Development course project · decisions calculated with DF-QuAD</footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -55,12 +55,12 @@ def test_req_calc_12_participant_feedback(chain):  # type: ignore[no-untyped-def
 
 def test_req_calc_13_transparency_statement(chain):  # type: ignore[no-untyped-def]
     page = chain["owner"].get(f"/debates/{chain['id']}/result").text
-    assert "ולא שיפוט אובייקטיבי" in page and "DF-QuAD" in page and "KR 2016" in page
+    assert "not an objective judgment" in page and "DF-QuAD" in page and "KR 2016" in page
 
 
 def test_req_calc_13_calculation_of_the_claim_shown(chain):  # type: ignore[no-untyped-def]
     page = chain["owner"].get(f"/debates/{chain['id']}/result").text
-    assert "איך חושב החוזק הסופי" in page
+    assert "How the final strength was calculated" in page
     assert "τ = 0.500" in page and "1 − (1 − 0.120) = 0.120" in page  # vs from the one supporter B (P1)
     assert "0.500 + 0.500·(0.120 − 0.000) = 0.560" in page
-    assert "ולא שיפוט אובייקטיבי" in page and "KR 2016" in page
+    assert "not an objective judgment" in page and "KR 2016" in page

@@ -13,7 +13,7 @@ Version 1.0 (beta, 2026-12-31). Task IDs follow `system-design.md` section 10. S
   - [x] 3.2 Login, logout, server-side sessions, 60-minute idle timeout (REQ-AUTH-4, 5, 7, 8, 9)
   - [x] 3.3 In-memory rate limits for login per email and registration per client (REQ-AUTH-6, 11)
   - [x] 3.4 Double-submit CSRF for API and forms (REQ-NFR-25)
-- [x] 4. T-6 Base templates: Hebrew RTL layout, error page, empty states
+- [x] 4. T-6 Base templates: English layout, error page, empty states
   - _Requirements: REQ-NFR-15, REQ-NFR-18_
   - [ ] 4.1 Loading states (only needed once HTMX partial updates are used)
 - [x] 5. T-7 Debates: create, list and filter, assign, membership and visibility

@@ -131,8 +131,14 @@ def test_req_arg_22_limit_of_200(debate, app):  # type: ignore[no-untyped-def]
 
 def test_req_arg_15_graph_page_shows_all_nodes(chain):  # type: ignore[no-untyped-def]
     page = chain["pro"].get(f"/debates/{chain['id']}").text
-    assert 'id="graph-data"' in page and "תומך" in page and "תוקף" in page and "בעד" in page and "נגד" in page
+    assert (
+        'id="graph-data"' in page
+        and "Supports" in page
+        and "Attacks" in page
+        and "Pro" in page
+        and "Con" in page
+    )
 
 
 def test_req_arg_17_empty_graph_message(debate):  # type: ignore[no-untyped-def]
-    assert "עדיין לא נוספו טיעונים" in debate["pro"].get(f"/debates/{debate['id']}").text
+    assert "No arguments yet" in debate["pro"].get(f"/debates/{debate['id']}").text

@@ -1,6 +1,6 @@
 # DebateBoard (beta)
 
-DebateBoard lets a facilitator run a classroom debate as an argument graph and decide the outcome with a transparent, deterministic calculation (DF-QuAD). Participants add arguments for their team, the facilitator weights them, and the result screen explains which arguments decided the debate.
+DebateBoard (English interface) lets a facilitator run a classroom debate as an argument graph and decide the outcome with a transparent, deterministic calculation (DF-QuAD). Participants add arguments for their team, the facilitator weights them, and the result screen explains which arguments decided the debate.
 
 - **Team:** Batel Bakala, Sapir Aharoni, Moriya Cohen
 - **Course:** Spec-Driven Development in the AI Era, BGU, October 2026 semester
@@ -52,18 +52,27 @@ uv run uvicorn app.main:app              # http://127.0.0.1:8000
 
 ## Demonstration steps
 
-The demo data is invented (REQ-NFR-14). The default demo passwords are in `.env.example`; the two extra participants `maya@demo.example` (Pro) and `yoni@demo.example` (Con) use `change-me-demo`.
+The demo data is invented (REQ-NFR-14). Demo passwords are in `.env.example`; the two extra participants `maya@demo.example` (Pro) and `yoni@demo.example` (Con) use `change-me-demo`. The facilitator is `owner@demo.example` / `change-me-owner`.
 
-`seed-demo` creates two debates. "טלפונים בבית הספר" has 14 arguments on four levels from four participants (preview: claim strength 0.532, Pro wins narrowly); use it to show the graph, the impact bars and the result screen. "שיעורי בית" is the short chain example of REQ-CALC-3 used in the steps below.
+`seed-demo` creates 7 debates:
 
-1. Open http://127.0.0.1:8000 and log in as the facilitator `owner@demo.example`. The demo debate "שיעורי בית" has two arguments: B supports the claim (weight 0.6) and L attacks B (weight 0.8).
-2. Open the debate: the graph and the list show both arguments. Choose "תצוגה מקדימה של התוצאה": claim strength 0.560, Pro wins, the impact of B is +0.060.
-3. In a second browser (or a private window), log in as `con@demo.example` and add a Con argument that attacks the claim. Back as the facilitator, set its weight and preview again.
-4. As the facilitator, choose "סגירת הדיון" and confirm in the dialog. The result page opens.
-5. As `pro@demo.example`, open the result: the "הטיעונים שלי" section shows that B was weakened and that L attacked it. Any attempt to change the closed debate is refused.
+| Debate | Arguments | State | Use it to show |
+|---|---|---|---|
+| Phones at school | 14, four levels | open | the graph with P/C labels, the argument key, the add-argument form |
+| Four-day school week | 6 | closed (Con wins, 0.365) | the result screen and participant feedback |
+| School uniforms | 5 | open | weights and the owner preview |
+| AI tools in exams | 7 | closed (tie, 0.500) | a tie: support and attack on the claim are equal |
+| Longer midday break | 4 | open | a small debate |
+| Written feedback instead of grades | 3 | open | a small debate |
+| Homework | 2 | open | the chain example of REQ-CALC-3 (claim strength 0.560) |
 
-Registration of new users works from `/register`. Use invented names and emails.
+1. Log in as the facilitator. Open "Homework" and choose "Preview the result": claim strength 0.560, Pro wins; the calculation box shows `σ = 0.500 + 0.500·(0.120 − 0.000) = 0.560`.
+2. Open "Phones at school". In "Participants and teams" you can add any registered participant by email. Click a node in the graph: the node and its neighbours are highlighted and the full text appears in the argument key.
+3. In a private window, log in as `con@demo.example`. Use "Add a Con argument": choose P1 as the target; the form shows "Your argument will attack P1". Add it.
+4. Back as the facilitator, set the weight of the new argument and preview again. Then choose "Close the debate" and confirm in the dialog.
+5. As `pro@demo.example`, open the result: "My arguments" shows which of your arguments were strengthened or weakened and who attacked them. Any change to the closed debate is refused.
 
+New users register at `/register`. The privacy notice is shown next to the form; there is no checkbox (requirements v1.2). Use invented names and emails.
 ## Tests
 
 ```
@@ -119,7 +128,7 @@ Tool calls are logged without secrets or argument text in `logs/mcp_calls.log`.
 1. **No browser tests yet.** There are no Playwright, accessibility (axe) or layout tests. REQ-NFR-2, 16, 17 and 18 are implemented in the templates but not verified automatically.
 2. **HTMX is not used yet.** It is vendored, but the pages use plain form posts with a full page reload. Errors on the debate page are shown after a redirect, so the text typed into a failed form is lost.
 3. **Deleting an argument has no confirmation dialog** (only closing the debate has one), against `ui.md`.
-4. **Hebrew labels in the graph canvas** were not checked in Firefox and Edge; the list view under the graph always shows the full text.
+4. **The graph was checked only in Chrome and Edge on Windows;** the argument key and the list always show the full text.
 5. **Malformed JSON is reported before authentication.** FastAPI parses the JSON body before the route dependencies run, so a request with broken JSON and no session gets 422 instead of 401. Valid JSON follows the precedence of `tech.md`.
 6. **Rate limits are in memory.** They reset when the server restarts, and the server must run with one worker (D-14).
 7. **The MCP server uses `mcp` 1.x** (pinned below 2, where `FastMCP` was renamed). The Kiro configuration file is not created and the live demonstration in Kiro has not been recorded.
@@ -154,7 +163,7 @@ Run on 2026-12-31, Windows 11, Python 3.12.3, from a fresh `uv sync`:
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 164 passed, 0 failed (1 deprecation warning from the test client) |
+| `uv run pytest` | 163 passed, 0 failed (1 deprecation warning from the test client) |
 | `uv run pytest --cov=app --cov=mcp_server` | 87% of statements overall; `app/domain` 99% (dfquad 100%, tree 97%); lowest: `app/web/pages.py` 62%, `app/cli.py` 34% |
 | `uv run ruff check` | All checks passed |
 | `scripts/check_traceability.py` | 110 requirements, 99 with at least one test; 6 Must requirements without a test: REQ-NFR-2, 4, 14, 17, 19 (coverage measured, not yet enforced), 20 (see Remaining work) |

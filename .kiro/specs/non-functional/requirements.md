@@ -144,12 +144,12 @@ Traces: legal-privacy.md (Retention)
 Acceptance criteria: the README states the policy; running the documented command leaves all data tables empty.
 
 ### Group 5: Usability and accessibility
-**User Story:** As a Hebrew-speaking user, possibly using a keyboard or a screen reader or a phone, I want an interface I can read and operate, so that I can take part in the debate.
+**User Story:** As a user, possibly using a keyboard or a screen reader or a phone, I want an interface I can read and operate, so that I can take part in the debate.
 
-#### REQ-NFR-15 Hebrew and right-to-left (Must)
-THE system SHALL show the user interface in Hebrew with right-to-left layout.
+#### REQ-NFR-15 English and left-to-right (Must)
+THE system SHALL show the user interface in English with left-to-right layout.
 Traces: product.md (Assumptions); ui.md
-Acceptance criteria: every page has `dir="rtl"` and `lang="he"`; screens are checked visually for mirrored layout.
+Acceptance criteria: every page has `dir="ltr"` and `lang="en"`; screens are checked visually.
 
 #### REQ-NFR-16 Responsive layout (Should)
 THE system SHALL remain usable at 1280 px and at 360 px screen width without horizontal scrolling of the page, except inside the graph area.

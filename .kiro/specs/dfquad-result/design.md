@@ -123,7 +123,7 @@ class ResultService:
 - Header: the winner in words, the claim strength with 3 decimals, and a "preview, not published" banner when `preview` is true.
 - Explanation: the direct children of the claim, ordered by the size of their impact, largest first. Each row shows side, text, base weight, strength and the signed impact, for example "+0.060". A value that rounds to zero is shown as "0.000", never "-0.000". Each argument with children is a native `<details>` element. Opening it shows its children with the same fields (REQ-CALC-10). `<details>` works with the keyboard and screen readers without extra script (REQ-NFR-17).
 - Participant section "My arguments": each own argument with strengthened, weakened or unchanged, and the text and strength of each attacker (REQ-CALC-12). The status uses a word and an icon, not color alone.
-- Transparency box on every result screen, including the preview (REQ-CALC-13): in Hebrew, that the result is a computation over weights set by the facilitator and not an objective judgment; the weights used (they are in every row); the method name DF-QuAD and the citation.
+- Transparency box on every result screen, including the preview (REQ-CALC-13): that the result is a computation over weights set by the facilitator and not an objective judgment; the weights used (they are in every row); the method name DF-QuAD and the citation.
 
 ## 7. Sequence: participant opens the result
 

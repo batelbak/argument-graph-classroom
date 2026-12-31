@@ -1,6 +1,6 @@
 # DebateBoard: Requirements Index
 
-Version: **1.1** | Date: 2026-12-17 | Milestones: Requirements (2026-12-14), Design (2026-12-21)
+Version: **1.2** | Date: 2027-01-02 | Milestones: Requirements (2026-12-14), Design (2026-12-21)
 
 Rules and values come from the steering documents (`.kiro/steering/`). Requirements link to them by ID (BR-n) and do not repeat them. Out-of-scope functionality is listed in `product.md`.
 
@@ -68,3 +68,4 @@ None at version 1.0.
 | 0.1 | 2026-12-06 | First draft of all specs. |
 | 1.0 | 2026-12-13 | Review against the course guidelines and the "Specifications" and "EARS" lectures. Added Introduction, Glossary and User Stories to every spec. EARS keywords in capitals; complex and optional patterns used. Split compound requirements into new IDs: ARG-6 (+ARG-18), ARG-12 (+ARG-19), ARG-13 (+ARG-20), ARG-14 (+ARG-21), DEB-2 (+DEB-13), DEB-4 (+DEB-14, DEB-15), DEB-5 (+DEB-17), DEB-6 (+DEB-16), CALC-9 (+CALC-14), MCP-3 (+MCP-12), NFR-7 (+NFR-26), NFR-8 (+NFR-24, NFR-25), NFR-13 (+NFR-27). Closed-debate cases removed from ARG-8 and ARG-12 (covered once by DEB-10); ARG-8 now also covers delete. Fixed the 403/404 contradiction for non-members (ARG-5, ARG-12). Added error precedence (`tech.md`, REQ-NFR-30). Added missing error codes (AUTH-2, AUTH-5, ARG-20). Added edge cases: email case (AUTH-10), registration rate limit (AUTH-11), owner-only actions (DEB-15), concurrent close (DEB-12), concurrent delete (ARG-23), argument limit (ARG-22), database unavailable (NFR-28), oversized request (NFR-29), MCP timeout (MCP-13). Closed Q-1 and Q-2 (A-6, A-12). Added `docs/traceability.md` (REQ-NFR-31). |
 | 1.1 | 2026-12-17 | Finding from the design phase (`system-design.md` D-10): `mcp-debate-graph` v1.1. Glossary term "Configured user" replaced by "Demo accounts"; REQ-MCP-6 uses the account of the requested side; new REQ-MCP-14 (read tools use the owner account). |
+| 1.2 | 2027-01-02 | Team decision before the beta: the interface is English, left-to-right (REQ-NFR-15 changed; `product.md`, `ui.md` updated). The privacy notice stays on the registration page (REQ-AUTH-3) but has no acceptance checkbox (REQ-AUTH-1, REQ-AUTH-2 changed; five invalid-field conditions instead of six). |

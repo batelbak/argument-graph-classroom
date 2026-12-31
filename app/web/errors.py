@@ -14,29 +14,28 @@ from app.web.security import LoginRedirect
 
 log = logging.getLogger("debateboard")
 
-HEBREW = {
-    "VALIDATION_ERROR": "חלק מהשדות אינם תקינים.",
-    "NOT_FOUND": "הדף או הדיון לא נמצאו.",
-    "FORBIDDEN": "אין לך הרשאה לפעולה הזו.",
-    "DEBATE_CLOSED": "הדיון סגור ולא ניתן לשנות אותו.",
-    "UNAUTHENTICATED": "צריך להתחבר קודם.",
-    "CSRF_INVALID": "פג תוקף הטופס. רעננו את הדף ונסו שוב.",
-    "TOO_MANY_ATTEMPTS": "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות.",
-    "INVALID_CREDENTIALS": "האימייל או הסיסמה שגויים.",
-    "TARGET_NOT_FOUND": "הטיעון שאליו מגיבים לא נמצא בדיון.",
-    "RELATION_NOT_ALLOWED": "הקבוצה שלך לא יכולה להשתמש בקשר הזה כאן.",
-    "CLAIM_WEIGHT_FIXED": "המשקל של הטענה המרכזית קבוע (0.5).",
-    "GRAPH_INVALID": "הפעולה הייתה שוברת את מבנה העץ.",
-    "HAS_CHILDREN": "אי אפשר למחוק טיעון שיש לו תגובות.",
-    "ALREADY_MEMBER": "המשתתף כבר משויך לקבוצה בדיון הזה.",
-    "USER_NOT_FOUND": "אין משתתף רשום עם האימייל הזה.",
-    "LIMIT_REACHED": "בדיון כבר יש 200 טיעונים.",
-    "RESULT_NOT_PUBLISHED": "התוצאה תפורסם כשהמנחה יסגור את הדיון.",
-    "PAYLOAD_TOO_LARGE": "הבקשה גדולה מדי.",
-    "SERVICE_UNAVAILABLE": "המערכת לא זמינה כרגע. נסו שוב בעוד רגע.",
-    "INTERNAL_ERROR": "אירעה שגיאה. הפעולה לא בוצעה.",
+MESSAGES = {
+    "VALIDATION_ERROR": "Some fields are not valid.",
+    "NOT_FOUND": "The page or the debate was not found.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "DEBATE_CLOSED": "The debate is closed and cannot change.",
+    "UNAUTHENTICATED": "Please log in first.",
+    "CSRF_INVALID": "The form expired. Reload the page and try again.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in 15 minutes.",
+    "INVALID_CREDENTIALS": "The email or password is wrong.",
+    "TARGET_NOT_FOUND": "The argument you are answering is not in this debate.",
+    "RELATION_NOT_ALLOWED": "Your team cannot use this relation here.",
+    "CLAIM_WEIGHT_FIXED": "The weight of the central claim is fixed at 0.5.",
+    "GRAPH_INVALID": "This would break the argument tree.",
+    "HAS_CHILDREN": "An argument that has replies cannot be deleted.",
+    "ALREADY_MEMBER": "This participant is already in a team in this debate.",
+    "USER_NOT_FOUND": "No registered participant has this email.",
+    "LIMIT_REACHED": "This debate already has 200 arguments.",
+    "RESULT_NOT_PUBLISHED": "The result is published when the facilitator closes the debate.",
+    "PAYLOAD_TOO_LARGE": "The request is too large.",
+    "SERVICE_UNAVAILABLE": "The service is not available right now. Try again in a moment.",
+    "INTERNAL_ERROR": "Something went wrong. Nothing was changed.",
 }
-
 
 def is_api(request: Request) -> bool:
     return request.url.path.startswith("/api/")
@@ -47,7 +46,7 @@ def error_response(request: Request, code: str, status: int, message: str) -> Re
         return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
     templates = request.app.state.templates
     return templates.TemplateResponse(
-        request, "error.html", {"code": code, "message": HEBREW.get(code, message)}, status_code=status
+        request, "error.html", {"code": code, "message": MESSAGES.get(code, message)}, status_code=status
     )
 
 

@@ -25,7 +25,7 @@ Most non-functional requirements are met by mechanisms designed elsewhere and ar
 | NFR-12 No secrets in the repository | `.env` ignored | `detect-secrets` on the working tree in CI; `gitleaks` on the full history before each milestone |
 | NFR-13 Minimal personal data | Schema in system design 2.2 | Test compares the SQLAlchemy metadata columns with an allow-list |
 | NFR-14 Synthetic data only | Seed uses a fixed list of invented names | Review checklist before each milestone |
-| NFR-15 Hebrew, RTL | Base template `<html lang="he" dir="rtl">` | Test over all HTML routes |
+| NFR-15 English, LTR | Base template `<html lang="en" dir="ltr">` | Test over all HTML routes |
 | NFR-16 Layout at 1280 and 360 px | CSS, graph area scrolls on its own | Playwright: `scrollWidth <= clientWidth` at both widths |
 | NFR-17 Contrast, keyboard, names | Native controls, `<dialog>`, `<details>`, list view (D-11) | axe scan of the main pages; keyboard-only test of the close dialog |
 | NFR-18 Empty, loading, error states | Template partials, `hx-indicator` | Playwright on the debate list and the debate page |

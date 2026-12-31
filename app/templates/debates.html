@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}הדיונים שלי - DebateBoard{% endblock %}
-{% set role_text = {"OWNER": "את/ה המנחה", "PRO": "קבוצת בעד", "CON": "קבוצת נגד"} %}
+{% block title %}My debates - DebateBoard{% endblock %}
+{% set role_text = {"OWNER": "You facilitate", "PRO": "Pro team", "CON": "Con team"} %}
 {% block content %}
 <div class="row between">
   <div>
-    <p class="eyebrow">לוח הדיונים</p>
-    <h1>שלום {{ user.display_name }}</h1>
+    <p class="eyebrow">Debate board</p>
+    <h1>Hello, {{ user.display_name }}</h1>
   </div>
-  {% if user.role == "FACILITATOR" %}<a class="button" href="/debates/new">+ דיון חדש</a>{% endif %}
+  {% if user.role == "FACILITATOR" %}<a class="button" href="/debates/new">+ New debate</a>{% endif %}
 </div>
-<nav class="filters" aria-label="סינון לפי מצב">
-  <a href="/debates" {% if not status %}aria-current="page"{% endif %}>הכל</a>
-  <a href="/debates?status=OPEN" {% if status == "OPEN" %}aria-current="page"{% endif %}>פתוחים</a>
-  <a href="/debates?status=CLOSED" {% if status == "CLOSED" %}aria-current="page"{% endif %}>סגורים</a>
+<nav class="filters" aria-label="Filter by status">
+  <a href="/debates" {% if not status %}aria-current="page"{% endif %}>All</a>
+  <a href="/debates?status=OPEN" {% if status == "OPEN" %}aria-current="page"{% endif %}>Open</a>
+  <a href="/debates?status=CLOSED" {% if status == "CLOSED" %}aria-current="page"{% endif %}>Closed</a>
 </nav>
 {% if debates %}
 <ul class="grid list" style="border:none">
@@ -20,16 +20,16 @@
   <li style="border:none;padding:0">
     <a class="debate-card" href="/debates/{{ d.id }}">
       <div class="row between">
-        <span class="badge {{ d.status|lower }}">{{ "פתוח" if d.status == "OPEN" else "סגור" }}</span>
+        <span class="badge {{ d.status|lower }}">{{ "Open" if d.status == "OPEN" else "Closed" }}</span>
         <span class="tag {{ d.my_role|lower if d.my_role != 'OWNER' else 'claim-tag' }}">{{ role_text[d.my_role] }}</span>
       </div>
       <h3>{{ d.title }}</h3>
-      <span class="muted" style="font-size:.85rem">{{ "לצפייה בתוצאה ←" if d.status == "CLOSED" else "לכניסה לדיון ←" }}</span>
+      <span class="muted" style="font-size:.85rem">{{ "View the result →" if d.status == "CLOSED" else "Open the debate →" }}</span>
     </a>
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="empty">אין עדיין דיונים להצגה.{% if user.role == "FACILITATOR" %} אפשר ליצור דיון חדש בלחיצה על "דיון חדש".{% else %} המנחה יוסיף אותך לדיון.{% endif %}</p>
+<p class="empty">No debates to show yet.{% if user.role == "FACILITATOR" %} Create one with "New debate".{% else %} A facilitator will add you to a debate.{% endif %}</p>
 {% endif %}
 {% endblock %}

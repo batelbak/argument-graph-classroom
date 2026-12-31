@@ -38,7 +38,7 @@ Debates run orally or on a board. It is unclear which arguments were made, which
 - Principal journey (register, create debate, add arguments, set weights, close, view result) works end to end in the live demo.
 
 ## Assumptions
-- UI language is Hebrew with RTL layout; code, comments, commits and specs are in English.
+- UI language is English with left-to-right layout (changed from Hebrew on 2027-01-02, requirements v1.2); code, comments, commits and specs are in English.
 - Each argument has exactly one target (parent), so the graph is a tree and cannot contain cycles.
 - Deployment is a single small web application, not a multi-tenant cloud service.
 

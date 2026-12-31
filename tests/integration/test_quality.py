@@ -23,12 +23,16 @@ def test_req_deb_6_only_members_view(chain):  # type: ignore[no-untyped-def]
 
 def test_req_deb_8_close_confirmation_text(chain):  # type: ignore[no-untyped-def]
     page = chain["owner"].get(f"/debates/{chain['id']}").text
-    assert '<dialog id="close-dialog"' in page and "אי אפשר לבטל את הסגירה" in page and "התוצאה תוצג" in page
+    assert (
+        '<dialog id="close-dialog"' in page
+        and "This cannot be undone" in page
+        and "the result will be shown" in page
+    )
 
 
 def test_req_arg_16_labels_not_only_color(chain):  # type: ignore[no-untyped-def]
     page = chain["pro"].get(f"/debates/{chain['id']}").text
-    for label in ("▲ בעד", "▼ נגד", "＋ תומך", "✕ תוקף", "קו מקווקו = תוקף"):
+    for label in ("▲ Pro", "▼ Con", "＋ Supports", "✕ Attacks", "dashed line = attacks"):
         assert label in page
     js = (ROOT / "app/static/graph_view.js").read_text(encoding="utf-8")
     assert '"line-style": "dashed"' in js and '"shape": "hexagon"' in js

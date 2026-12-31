@@ -401,7 +401,7 @@ These inconsistencies were found while designing, between the requirements, the 
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Hebrew text in the Cytoscape canvas renders in the wrong direction or is cut | Graph hard to read | Spike in task T-11; short labels in the graph, full text in the side panel and in the list view (D-11) |
+| Long text in the Cytoscape canvas is cut or overlaps | Graph hard to read | Spike in task T-11; short labels in the graph, full text in the side panel and in the list view (D-11) |
 | HTMX does not swap 4xx responses by default | Validation errors not shown | Global `htmx:beforeSwap` handler that swaps error partials into the page's error region |
 | `Secure` cookie over plain HTTP during the local demo | Login fails in some browsers | `COOKIE_SECURE=false` in the dev `.env.example`, documented in the README |
 | SQLite lock waits during the demo | Slow or 503 responses | Short transactions, `busy_timeout`, load test REQ-NFR-3 |
@@ -426,7 +426,7 @@ Tasks are detailed per feature in `tasks.md` in the next phase. Tasks in one wav
 | 1 | T-3 DF-QuAD engine in `domain/` with hand-computed and property tests; first step: check BR-12, BR-13 against the paper (section 8) | none | CALC-1 to 6, CALC-11 |
 | 1 | T-4 Tree validation and relation rules in `domain/` | none | ARG-4, ARG-6, ARG-18 |
 | 2 | T-5 Accounts: register, login, logout, sessions, CSRF, rate limits | T-1, T-2 | AUTH-*, NFR-7, 8, 24, 25, 26 |
-| 2 | T-6 Base templates: RTL layout, error partial, empty and loading states | T-1 | NFR-15, 16, 18 |
+| 2 | T-6 Base templates: page layout, error partial, empty and loading states | T-1 | NFR-15, 16, 18 |
 | 3 | T-7 Debates: create, list, filter, assign, membership and visibility | T-5 | DEB-1 to 6, 13 to 17 |
 | 4 | T-8 Arguments: add, edit, delete, limit, concurrency | T-4, T-7 | ARG-1 to 10, 18, 22, 23 |
 | 4 | T-9 Weights and weight visibility | T-7 | ARG-11 to 14, 19 to 21 |

@@ -10,7 +10,6 @@ GOOD = {
     "email": "dana@example.org",
     "password": "secret123",
     "role": "FACILITATOR",
-    "privacy_accepted": True,
 }
 
 
@@ -30,7 +29,6 @@ def test_req_auth_1_register_stores_hash_and_one_role(anon, db):  # type: ignore
         ("email", "not-an-email"),
         ("password", "short"),
         ("role", "ADMIN"),
-        ("privacy_accepted", False),
     ],
 )
 def test_req_auth_2_invalid_field_creates_no_account(anon, db, field, value):  # type: ignore[no-untyped-def]
@@ -49,8 +47,9 @@ def test_req_auth_2_duplicate_email_rejected(anon):  # type: ignore[no-untyped-d
 
 def test_req_auth_3_privacy_notice_on_register_page(anon):  # type: ignore[no-untyped-def]
     page = anon.get("/register").text
-    for item in ("מה נשמר", "מי רואה", "סוף סמסטר", "team@example.com"):
+    for item in ("What we store", "Who sees it", "end of the course semester", "team@example.com"):
         assert item in page
+    assert "checkbox" not in page  # notice only, no acceptance box (requirements v1.2)
 
 
 def test_req_auth_4_and_7_login_then_logout(make_user):  # type: ignore[no-untyped-def]

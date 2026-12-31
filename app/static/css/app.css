@@ -176,8 +176,8 @@ button:active, .button:active { transform: translateY(1px); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .4rem; font-size: .92rem; }
 details > summary { cursor: pointer; color: var(--brand); font-weight: 600; list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
-details > summary::before { content: "◂ "; display: inline-block; transition: transform .15s; }
-details[open] > summary::before { transform: rotate(-90deg); }
+details > summary::before { content: "▸ "; display: inline-block; transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
 .actions details[open] { flex-basis: 100%; background: #fafbff; border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; }
 
 /* Result page */

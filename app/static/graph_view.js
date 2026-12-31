@@ -23,10 +23,9 @@
     var name = isClaim ? null : opt.textContent.split(" · ")[0];
     var tag = relBox.querySelector(".tag");
     tag.className = "tag rel " + rel.toLowerCase();
-    tag.textContent = rel === "SUPPORT" ? "＋ תומך" : "✕ תוקף";
-    relBox.querySelector("span:last-child").textContent = "הטיעון שלך " + (rel === "SUPPORT"
-      ? (isClaim ? "יתמוך בטענה המרכזית" : "יתמוך ב-" + name)
-      : (isClaim ? "יתקוף את הטענה המרכזית" : "יתקוף את " + name));
+    tag.textContent = rel === "SUPPORT" ? "＋ Supports" : "✕ Attacks";
+    relBox.querySelector("span:last-child").textContent = "Your argument will " +
+      (rel === "SUPPORT" ? "support " : "attack ") + (isClaim ? "the central claim" : name);
   }
   if (target) { target.addEventListener("change", updatePreview); }
   if (text && count) { text.addEventListener("input", function () { count.textContent = text.value.length + " / 500"; }); }
@@ -35,14 +34,14 @@
   var box = document.getElementById("graph");
   if (!dataEl || !box || typeof cytoscape === "undefined") { return; }
   var data = JSON.parse(dataEl.textContent);
-  var side = { PRO: "בעד", CON: "נגד" };
-  var rel = { SUPPORT: "תומך", ATTACK: "תוקף" };
+  var side = { PRO: "Pro", CON: "Con" };
+  var rel = { SUPPORT: "supports", ATTACK: "attacks" };
   var fmt = function (s) { return (s === null || s === undefined) ? "" : "\n" + s.toFixed(2); };
   var info = {};
   var claimId = "n" + data.claim.id;
   var els = [{ data: { id: claimId, kind: "claim",
-    label: "טענה מרכזית" + (data.claim.strength !== null && data.claim.strength !== undefined ? "  " + data.claim.strength.toFixed(3) : "") } }];
-  info[claimId] = { title: "טענה מרכזית", text: data.claim.text, meta: "" };
+    label: "Central claim" + (data.claim.strength !== null && data.claim.strength !== undefined ? "  " + data.claim.strength.toFixed(3) : "") } }];
+  info[claimId] = { title: "Central claim", text: data.claim.text, meta: "" };
   var labelOf = {};
   data.arguments.forEach(function (a) { labelOf[a.id] = a.label; });
   data.arguments.forEach(function (a) {
@@ -50,10 +49,10 @@
     els.push({ data: { id: id, kind: a.side.toLowerCase(), label: a.label + fmt(a.strength) } });
     els.push({ data: { id: "e" + a.id, source: id, target: "n" + a.target_id,
       label: a.relation === "SUPPORT" ? "+" : "−", rel: a.relation.toLowerCase() } });
-    var to = a.target_id === data.claim.id ? "הטענה המרכזית" : labelOf[a.target_id];
+    var to = a.target_id === data.claim.id ? "the central claim" : labelOf[a.target_id];
     info[id] = { title: a.label + " · " + side[a.side] + " · " + rel[a.relation] + " " + to,
-      text: a.text, meta: a.author.display_name + ("base_weight" in a ? " · משקל " + a.base_weight.toFixed(2) : "")
-        + (a.strength !== null && a.strength !== undefined ? " · חוזק " + a.strength.toFixed(3) : "") };
+      text: a.text, meta: a.author.display_name + ("base_weight" in a ? " · weight " + a.base_weight.toFixed(2) : "")
+        + (a.strength !== null && a.strength !== undefined ? " · strength " + a.strength.toFixed(3) : "") };
   });
 
   var font = '"Segoe UI", "Noto Sans Hebrew", Arial, sans-serif';

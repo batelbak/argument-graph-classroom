@@ -41,7 +41,7 @@ Out of scope: password reset, social login, admin role, removing or moving a par
 
 #### REQ-AUTH-1 Register (Must)
 
-WHEN a visitor submits the registration form with a display name, an email, a password, a role (Facilitator or Participant) and the privacy notice accepted, THE system SHALL create an account that has exactly that one role.
+WHEN a visitor submits the registration form with a display name, an email, a password, a role (Facilitator or Participant), THE system SHALL create an account that has exactly that one role.
 
 Traces: BR-1; scope 1
 
@@ -53,11 +53,11 @@ Acceptance criteria:
 
 #### REQ-AUTH-2 Reject invalid registration (Must)
 
-IF a registration has an invalid field (display name empty or longer than 50 characters, email malformed or already registered, password shorter than 8 characters, role other than Facilitator or Participant, or privacy notice not accepted), THEN THE system SHALL create no account and return `VALIDATION_ERROR` [422] with a message naming each invalid field.
+IF a registration has an invalid field (display name empty or longer than 50 characters, email malformed or already registered, password shorter than 8 characters, or role other than Facilitator or Participant), THEN THE system SHALL create no account and return `VALIDATION_ERROR` [422] with a message naming each invalid field.
 
 Traces: BR-1; A-2, A-10; scope 1
 
-Acceptance criteria: each of the six conditions, tested separately, creates no account and returns a message for that field; a form with two invalid fields names both.
+Acceptance criteria: each of the five conditions, tested separately, creates no account and returns a message for that field; a form with two invalid fields names both.
 
 #### REQ-AUTH-10 Email is case-insensitive (Must)
 

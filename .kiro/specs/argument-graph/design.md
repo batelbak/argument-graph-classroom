@@ -219,5 +219,5 @@ A delete and an add of a child to the same argument both take the write lock wit
 
 | Risk | Mitigation |
 |---|---|
-| Hebrew labels in the Cytoscape canvas are shown in the wrong order | Spike at the start of task T-11 with mixed Hebrew and numbers; fall back to short labels plus side panel |
+| Long labels in the Cytoscape canvas overlap | Short labels (P1, C1) in the graph, full text in the argument key and the list (done in the beta) |
 | A wide debate (100 direct replies) makes the breadthfirst layout unreadable | The list view stays usable; zoom and pan are on by default in Cytoscape |
