@@ -2,6 +2,7 @@
 
 DebateBoard (English interface) lets a facilitator run a classroom debate as an argument graph and decide the outcome with a transparent, deterministic calculation (DF-QuAD). Participants add arguments for their team, the facilitator weights them, and the result screen explains which arguments decided the debate.
 
+- **Repository:** https://github.com/batelbak/argument-graph-classroom
 - **Team:** Batel Bakala, Sapir Aharoni, Moriya Cohen
 - **Course:** Spec-Driven Development in the AI Era, BGU, October 2026 semester
 - **Milestone:** Beta version, 2027-01-04
