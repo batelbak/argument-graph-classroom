@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}דיון חדש - DebateBoard{% endblock %}
+{% block content %}
+<section class="card" style="max-width:640px;margin:1rem auto">
+  <p class="eyebrow">דיון חדש</p>
+  <h1>על מה מתווכחים היום?</h1>
+  {% if errors %}<p class="err" role="alert">יש לתקן: {{ "כותרת (1 עד 100 תווים)" if "title" in errors }} {{ "טענה מרכזית (1 עד 500 תווים)" if "claim" in errors }}</p>{% endif %}
+  <form method="post" action="/debates">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="title">כותרת</label>
+    <input id="title" name="title" maxlength="100" required value="{{ form.get('title', '') }}" placeholder="למשל: טלפונים בבית הספר">
+    <label for="claim">הטענה המרכזית</label>
+    <textarea id="claim" name="claim" maxlength="500" required rows="3" placeholder="למשל: יש לאסור שימוש בטלפונים ניידים בבית הספר">{{ form.get('claim', '') }}</textarea>
+    <p class="muted">הדיון נפתח עם שתי קבוצות, בעד ונגד. המשקל של הטענה המרכזית קבוע (0.5).</p>
+    <button type="submit">יצירת הדיון</button>
+  </form>
+</section>
+{% endblock %}

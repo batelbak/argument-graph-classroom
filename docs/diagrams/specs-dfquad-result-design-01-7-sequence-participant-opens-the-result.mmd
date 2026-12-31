@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor P as Participant
+  participant W as web/results
+  participant S as ResultService
+  participant E as domain.dfquad
+  participant D as SQLite
+  P->>W: GET /debates/7/result
+  W->>S: get_result(user, 7)
+  S->>D: load debate and membership
+  alt not a member
+    S-->>W: NOT_FOUND 404
+  else debate OPEN and caller is a Participant
+    S-->>W: RESULT_NOT_PUBLISHED 403
+  else debate OPEN and caller is the owner
+    S->>D: load nodes
+    S->>E: compute(nodes)
+    E-->>S: EngineResult
+    S-->>W: view with preview true
+  else debate CLOSED
+    S->>D: load results and result_nodes
+    S-->>W: view from stored values
+  end
+  W-->>P: result page or error page

@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph Browser
+    UI["Jinja2 pages + HTMX"]
+    GV["graph_view.js + Cytoscape.js"]
+  end
+  subgraph App["FastAPI app (app/)"]
+    MW["Middleware: body size limit, request log, session, CSRF"]
+    WEB["web/: HTML routes, HTMX partials, /api routes, Pydantic schemas, error mapping"]
+    SVC["services/: auth, sessions, rate limits, debates, arguments, weights, results"]
+    DOM["domain/: dfquad, tree, relation rules"]
+    REPO["repositories/: SQLAlchemy"]
+  end
+  DB[("SQLite file")]
+  MCP["mcp_server/ (debate-graph)"]
+  UI -->|"forms, HTMX requests"| MW
+  GV -->|"GET /api/debates/id"| MW
+  MCP -->|"/api JSON"| MW
+  MW --> WEB
+  WEB --> SVC
+  SVC --> DOM
+  SVC --> REPO
+  REPO --> DB

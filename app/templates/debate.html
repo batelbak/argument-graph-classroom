@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} - DebateBoard{% endblock %}
+{% set is_open = d.status == "OPEN" %}
+{% set is_owner = d.my_role == "OWNER" %}
+{% set side_label = {"PRO": "בעד", "CON": "נגד"} %}
+{% set rel_label = {"SUPPORT": "תומך", "ATTACK": "תוקף"} %}
+
+{% set n_pro = d.arguments|selectattr("side", "equalto", "PRO")|list|length %}
+{% set n_con = d.arguments|selectattr("side", "equalto", "CON")|list|length %}
+
+
+{% macro rel_to(rel, tid) %}{% if rel == "SUPPORT" %}תומך ב{% else %}תוקף את {% endif %}{% if tid == d.claim.id %}{{ "טענה המרכזית" if rel == "SUPPORT" else "הטענה המרכזית" }}{% else %}{{ "-" if rel == "SUPPORT" }}{{ labels[tid] }}{% endif %}{% endmacro %}
+
+{% macro node_item(a) %}
+<li>
+  <article class="node {{ a.side|lower }}" id="arg-{{ a.id }}" aria-label="טיעון {{ labels[a.id] }}">
+    <div class="node-head">
+      <span class="key-label {{ a.side|lower }}">{{ labels[a.id] }}</span>
+      <span class="tag side">{{ "▲" if a.side == "PRO" else "▼" }} {{ side_label[a.side] }}</span>
+      <span class="tag rel {{ a.relation|lower }}">{{ "＋" if a.relation == "SUPPORT" else "✕" }} {{ rel_to(a.relation, a.target_id) }}</span>
+      <span class="author">{{ a.author.display_name }}</span>
+      {% if "base_weight" in a %}<span class="weight">משקל {{ "%.2f"|format(a.base_weight) }}</span>{% endif %}
+      {% if a.id in strengths %}<span class="weight">חוזק {{ "%.2f"|format(strengths[a.id]) }}</span>{% endif %}
+    </div>
+    <p class="text">{{ a.text }}</p>
+    {% if is_open %}{{ actions(a.id, a) }}{% endif %}
+  </article>
+  {% if children[a.id] %}<ul class="tree">{% for c in children[a.id] %}{{ node_item(c) }}{% endfor %}</ul>{% endif %}
+</li>
+{% endmacro %}
+
+{% macro actions(node_id, a=None) %}
+<div class="actions">
+  {% if d.my_role in ("PRO", "CON") %}
+  <details>
+    <summary>הגב ({{ rel_label[relation_for[node_id]] }})</summary>
+    <form method="post" action="/debates/{{ d.id }}/arguments">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="target_id" value="{{ node_id }}">
+      <input type="hidden" name="relation" value="{{ relation_for[node_id] }}">
+      <label for="reply-{{ node_id }}">טיעון חדש של קבוצת {{ side_label[d.my_role] }} ש{{ rel_label[relation_for[node_id]] }}</label>
+      <textarea id="reply-{{ node_id }}" name="text" maxlength="500" required rows="2"></textarea>
+      <button type="submit" class="small">הוספת הטיעון</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if a and user and a.author.id == user.id %}
+  <details>
+    <summary>עריכה</summary>
+    <form method="post" action="/debates/{{ d.id }}/arguments/{{ a.id }}/edit">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="edit-{{ a.id }}">טקסט מעודכן</label>
+      <textarea id="edit-{{ a.id }}" name="text" maxlength="500" required rows="2">{{ a.text }}</textarea>
+      <button type="submit" class="small">שמירה</button>
+    </form>
+  </details>
+  {% if not children[a.id] %}
+  <form method="post" action="/debates/{{ d.id }}/arguments/{{ a.id }}/delete" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="link danger">מחיקה</button>
+  </form>
+  {% endif %}
+  {% endif %}
+  {% if a and is_owner %}
+  <form method="post" action="/debates/{{ d.id }}/nodes/{{ a.id }}/weight" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="w-{{ a.id }}">משקל</label>
+    <input id="w-{{ a.id }}" name="weight" type="number" min="0" max="1" step="0.05" value="{{ a.base_weight }}" dir="ltr" required>
+    <button type="submit" class="small secondary">עדכון</button>
+  </form>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<section class="hero">
+  <div class="row between">
+    <p class="eyebrow" style="margin:0">דיון · {{ "את/ה המנחה" if is_owner else "קבוצת " ~ side_label[d.my_role] }}</p>
+    <span class="badge {{ d.status|lower }}">{{ "פתוח" if is_open else "סגור" }}</span>
+  </div>
+  <h1>{{ d.title }}</h1>
+  <p class="claim"><span class="tag claim-tag">טענה מרכזית</span> {{ d.claim.text }}</p>
+  <div class="stats">
+    <span class="stat"><strong>{{ d.arguments|length }}</strong> טיעונים</span>
+    <span class="stat"><strong>{{ n_pro }}</strong> בעד ▲</span>
+    <span class="stat"><strong>{{ n_con }}</strong> נגד ▼</span>
+    <span class="stat"><strong>{{ d.members|length }}</strong> משתתפים</span>
+    {% if d.claim.id in strengths %}<span class="stat"><strong dir="ltr">{{ "%.3f"|format(strengths[d.claim.id]) }}</strong> חוזק הטענה{{ " (תצוגה מקדימה)" if is_open }}</span>{% endif %}
+  </div>
+  <div class="row">
+    {% if d.my_role in ("PRO", "CON") and is_open %}<a class="button secondary" href="#composer">+ הוספת טיעון</a>{% endif %}
+    {% if is_owner and is_open %}
+    <a class="button secondary" href="/debates/{{ d.id }}/result">תצוגה מקדימה של התוצאה</a>
+    <button type="button" class="danger" id="close-open">סגירת הדיון</button>
+    {% elif not is_open %}
+    <a class="button secondary" href="/debates/{{ d.id }}/result">לתוצאה המלאה ←</a>
+    {% endif %}
+  </div>
+  {% if not d.weights_visible %}<p style="color:#e0e7ff;margin:.8rem 0 0">המשקלים והחוזקים יוצגו אחרי שהמנחה יסגור את הדיון.</p>{% endif %}
+</section>
+{% if is_owner and is_open %}
+<dialog id="close-dialog" aria-labelledby="close-title">
+  <h2 id="close-title">לסגור את הדיון?</h2>
+  <p>אי אפשר לבטל את הסגירה. אחרי הסגירה לא ניתן לשנות טיעונים או משקלים, והתוצאה תוצג לכל המשתתפים.</p>
+  <div class="row">
+    <form method="post" action="/debates/{{ d.id }}/close" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="danger">כן, לסגור</button>
+    </form>
+    <button type="button" class="secondary" id="close-cancel">ביטול</button>
+  </div>
+</dialog>
+{% endif %}
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+
+{% if is_open and d.my_role in ("PRO", "CON") %}
+{% set mine = d.my_role|lower %}
+<section class="card composer {{ mine }}" id="composer" aria-labelledby="composer-title">
+  <div class="row between">
+    <h2 id="composer-title" style="margin:0">הוספת טיעון {{ side_label[d.my_role] }}</h2>
+    <span class="key-label {{ mine }}" aria-hidden="true">{{ "P" if d.my_role == "PRO" else "C" }}{{ (n_pro if d.my_role == "PRO" else n_con) + 1 }}</span>
+  </div>
+  <p class="muted" style="margin:.3rem 0 0">את/ה כותב/ת בשם קבוצת {{ side_label[d.my_role] }} {{ "▲" if d.my_role == "PRO" else "▼" }}. בחרו למה הטיעון מגיב, והמערכת תקבע אם הוא תומך או תוקף לפי כללי הדיון.</p>
+  <form method="post" action="/debates/{{ d.id }}/arguments">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="c-target">הטיעון מגיב ל</label>
+    <select id="c-target" name="target_id">
+      <option value="{{ d.claim.id }}" data-rel="{{ relation_for[d.claim.id] }}">הטענה המרכזית: {{ d.claim.text|truncate(70) }}</option>
+      {% for a in d.arguments|sort(attribute="id") %}
+      <option value="{{ a.id }}" data-rel="{{ relation_for[a.id] }}">{{ labels[a.id] }} · {{ side_label[a.side] }} · {{ a.text|truncate(60) }}</option>
+      {% endfor %}
+    </select>
+    <p class="rel-preview" id="c-rel" aria-live="polite">
+      {% set r0 = relation_for[d.claim.id] %}
+      <span class="tag rel {{ r0|lower }}">{{ "＋" if r0 == "SUPPORT" else "✕" }} {{ rel_label[r0] }}</span>
+      <span>הטיעון שלך {{ "יתמוך בטענה המרכזית" if r0 == "SUPPORT" else "יתקוף את הטענה המרכזית" }}</span>
+    </p>
+    <label for="c-text">הטיעון</label>
+    <textarea id="c-text" name="text" maxlength="500" required rows="3" placeholder="כתבו טיעון אחד ברור. עד 500 תווים."></textarea>
+    <div class="row between">
+      <span class="muted" id="c-count" aria-live="polite">0 / 500</span>
+      <button type="submit" class="side-btn {{ mine }}">הוספת טיעון {{ side_label[d.my_role] }}</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% if ok %}<p class="ok" role="status">{{ ok }}</p>{% endif %}
+
+{% if is_owner %}
+<section class="card" id="members" aria-labelledby="members-title">
+  <div class="row between">
+    <h2 id="members-title" style="margin:0">משתתפים וקבוצות</h2>
+    <span class="muted">{{ d.members|length }} משתתפים</span>
+  </div>
+  <div class="members" style="margin-top:.8rem">
+    {% for side in ("PRO", "CON") %}
+    {% set team = d.members|selectattr("side", "equalto", side)|list %}
+    <div class="team {{ side|lower }}">
+      <h3>{{ "▲" if side == "PRO" else "▼" }} קבוצת {{ side_label[side] }} · {{ team|length }}</h3>
+      {% if team %}
+      <ul class="chips">{% for m in team %}<li class="chip {{ side|lower }}"><span class="avatar small-av" aria-hidden="true">{{ m.display_name[:1] }}</span>{{ m.display_name }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted" style="margin:0">אין עדיין משתתפים בקבוצה.</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if is_open %}
+  <form method="post" action="/debates/{{ d.id }}/members" class="assign-box">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h3 style="margin:0 0 .2rem;font-size:1rem">הוספת משתתף לדיון</h3>
+    <p class="muted" style="margin:0 0 .6rem">המשתתף צריך להירשם קודם לאתר בתפקיד "משתתף". אחר כך מזינים כאן את האימייל שלו ובוחרים קבוצה.</p>
+    <div class="assign">
+      <div><label for="m-email">אימייל של המשתתף</label>
+        <input id="m-email" name="email" type="email" required dir="ltr" placeholder="name@example.com" autocomplete="off"></div>
+      <fieldset class="seg">
+        <legend>קבוצה</legend>
+        <label class="seg-opt pro"><input type="radio" name="side" value="PRO" checked> ▲ בעד</label>
+        <label class="seg-opt con"><input type="radio" name="side" value="CON"> ▼ נגד</label>
+      </fieldset>
+      <button type="submit">+ הוספה לדיון</button>
+    </div>
+  </form>
+  <p class="muted" style="margin:.8rem 0 0;font-size:.9rem">כמנחה את/ה לא כותב/ת טיעונים: את/ה משייכ/ת משתתפים, קובע/ת משקלים וסוגר/ת את הדיון.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="row between">
+    <h2 style="margin:0">גרף הטיעונים</h2>
+    <div class="graph-tools">
+      <button type="button" class="small secondary" id="graph-fit">התאמה למסך</button>
+      <button type="button" class="small secondary" id="graph-zoom-in" aria-label="הגדלה">+</button>
+      <button type="button" class="small secondary" id="graph-zoom-out" aria-label="הקטנה">−</button>
+    </div>
+  </div>
+  <div class="graph-wrap">
+    <div id="graph" role="img" aria-label="גרף הטיעונים. אותו מידע מופיע במפתח וברשימה."></div>
+    <aside id="graph-panel" aria-label="מפתח הטיעונים">
+      <div class="selected" aria-live="polite">
+        <h3 style="margin:0 0 .3rem;font-size:1rem">פרטי הטיעון</h3>
+        <p class="muted" id="graph-panel-text" style="margin:0">לחצו על צומת בגרף או על טיעון במפתח.</p>
+      </div>
+      <h3 class="key-title">מפתח הטיעונים</h3>
+      <ul class="key-list">
+        {% for a in d.arguments|sort(attribute="id") %}
+        <li><button type="button" class="key-item" data-node="n{{ a.id }}">
+          <span class="key-label {{ a.side|lower }}">{{ labels[a.id] }}</span>
+          <span><span class="key-text">{{ a.text }}</span>
+          <small>{{ "＋" if a.relation == "SUPPORT" else "✕" }} {{ rel_to(a.relation, a.target_id) }} · {{ a.author.display_name }}{% if a.id in strengths %} · חוזק {{ "%.2f"|format(strengths[a.id]) }}{% endif %}</small></span>
+        </button></li>
+        {% else %}<li class="muted">אין עדיין טיעונים.</li>{% endfor %}
+      </ul>
+    </aside>
+  </div>
+  <div class="legend" aria-label="מקרא">
+    <span><i class="shape pro"></i> P = בעד (עיגול)</span>
+    <span><i class="shape con"></i> C = נגד (משושה)</span>
+    <span><i class="sw sup"></i> ＋ קו רציף = תומך</span>
+    <span><i class="sw att"></i> − קו מקווקו = תוקף</span>
+    {% if strengths %}<span>המספר בצומת = החוזק לפי DF-QuAD</span>{% endif %}
+  </div>
+  <script type="application/json" id="graph-data">{{ graph|tojson }}</script>
+</section>
+
+<section class="card">
+  <h2>כל הטיעונים</h2>
+  <div class="claim-box">
+    <p><span class="tag claim-tag">טענה מרכזית</span> {{ d.claim.text }}</p>
+    {% if is_open %}{{ actions(d.claim.id) }}{% endif %}
+  </div>
+  {% if children[d.claim.id] %}
+  <ul class="tree">{% for a in children[d.claim.id] %}{{ node_item(a) }}{% endfor %}</ul>
+  {% else %}
+  <p class="empty" style="margin-top:1rem">עדיין לא נוספו טיעונים.{% if d.my_role in ("PRO", "CON") %} אפשר להיות הראשונים: השתמשו בטופס "הוספת טיעון" למעלה.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/cytoscape-3.30.4.min.js"></script>
+<script src="/static/graph_view.js"></script>
+{% endblock %}

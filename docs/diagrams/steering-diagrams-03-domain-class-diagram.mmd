@@ -1,0 +1,54 @@
+classDiagram
+  class User {
+    id
+    display_name
+    email
+    password_hash
+    role: FACILITATOR or PARTICIPANT
+  }
+  class Debate {
+    id
+    title
+    status: OPEN or CLOSED
+    created_at
+    closed_at
+  }
+  class Membership {
+    side: PRO or CON
+  }
+  class Node {
+    <<abstract>>
+    id
+    text
+    base_weight
+  }
+  class CentralClaim {
+    base_weight = 0.5
+  }
+  class Argument {
+    side: PRO or CON
+    relation: SUPPORT or ATTACK
+  }
+  class Result {
+    winner: PRO or CON or TIE
+    claim_strength
+    engine_version
+    computed_at
+  }
+  class ResultNode {
+    base_weight
+    strength
+    impact
+  }
+  User "1" --> "*" Debate : owns
+  Debate "1" *-- "*" Membership
+  User "1" --> "*" Membership : assigned
+  Debate "1" *-- "1" CentralClaim
+  Debate "1" *-- "0..200" Argument
+  Node <|-- CentralClaim
+  Node <|-- Argument
+  Argument "*" --> "1" Node : target
+  User "1" --> "*" Argument : writes
+  Debate "1" --> "0..1" Result
+  Result "1" *-- "1..*" ResultNode
+  ResultNode "*" --> "1" Node : snapshot of

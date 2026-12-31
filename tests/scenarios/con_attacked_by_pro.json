@@ -1,0 +1,15 @@
+{
+  "name": "con_attacked_by_pro",
+  "description": "A Con argument (0.7) attacks the claim and a Pro argument (0.4) attacks that Con argument, so the Con side wins.",
+  "requirements": ["REQ-CALC-3", "REQ-CALC-4"],
+  "claim": { "id": 1, "text": "Invented claim: the school week should be four days long" },
+  "arguments": [
+    { "id": 2, "side": "CON", "target": 1, "relation": "ATTACK", "weight": 0.7, "text": "Invented Con argument: shorter weeks leave too little time for the curriculum" },
+    { "id": 3, "side": "PRO", "target": 2, "relation": "ATTACK", "weight": 0.4, "text": "Invented Pro argument: longer lessons can cover the same material" }
+  ],
+  "expected": {
+    "claim_strength": 0.29,
+    "winner": "CON",
+    "strengths": { "2": 0.42, "3": 0.4 }
+  }
+}

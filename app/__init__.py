@@ -1,0 +1,1 @@
+"""DebateBoard application package."""

@@ -1,0 +1,16 @@
+{
+  "name": "chain",
+  "description": "Chain example of REQ-CALC-3 and REQ-CALC-11: claim supported by B, B attacked by L.",
+  "requirements": ["REQ-CALC-3", "REQ-CALC-11", "REQ-CALC-4"],
+  "claim": { "id": 1, "text": "Homework should be optional" },
+  "arguments": [
+    { "id": 2, "side": "PRO", "target": 1, "relation": "SUPPORT", "weight": 0.6, "text": "B: students learn better when they choose" },
+    { "id": 3, "side": "CON", "target": 2, "relation": "ATTACK", "weight": 0.8, "text": "L: many students would skip practice" }
+  ],
+  "expected": {
+    "claim_strength": 0.56,
+    "winner": "PRO",
+    "strengths": { "1": 0.56, "2": 0.12, "3": 0.8 },
+    "impacts": { "2": 0.06, "3": -0.48 }
+  }
+}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}תוצאה: {{ d.title }} - DebateBoard{% endblock %}
+{% set side_label = {"PRO": "בעד", "CON": "נגד"} %}
+{% set rel_label = {"SUPPORT": "תומך", "ATTACK": "תוקף"} %}
+{% set winner_text = {"PRO": "קבוצת בעד ניצחה", "CON": "קבוצת נגד ניצחה", "TIE": "תיקו"} %}
+{% set status_text = {"STRENGTHENED": "▲ התחזק", "WEAKENED": "▼ נחלש", "UNCHANGED": "● ללא שינוי"} %}
+
+{% macro signed(v) %}{% set x = v|round(3) %}{% if x == 0 %}0.000{% elif x > 0 %}+{{ "%.3f"|format(x) }}{% else %}{{ "%.3f"|format(x) }}{% endif %}{% endmacro %}
+
+{% macro bar(v) %}{% set w = [((v or 0)|abs) * 100, 50]|min %}<span class="bar" aria-hidden="true">{% if (v or 0) > 0 %}<span class="pos" style="width:{{ w }}%"></span>{% elif (v or 0) < 0 %}<span class="neg" style="width:{{ w }}%"></span>{% endif %}</span>{% endmacro %}
+
+{% macro row(n) %}
+<span class="impact-row">
+  <span>
+    <span class="key-label {{ n.side|lower }} mini">{{ labels[n.id] }}</span>
+    <span class="tag {{ n.side|lower }}">{{ "▲" if n.side == "PRO" else "▼" }} {{ side_label[n.side] }}</span>
+    <span class="tag rel {{ n.relation|lower }}">{{ "＋" if n.relation == "SUPPORT" else "✕" }} {{ rel_label[n.relation] }}</span>
+    <span class="text">{{ n.text }}</span><br>
+    <span class="nums">משקל {{ "%.3f"|format(n.base_weight) }} · חוזק {{ "%.3f"|format(n.strength) }} · השפעה <span dir="ltr">{{ signed(n.impact) }}</span></span>
+  </span>
+  {{ bar(n.impact) }}
+</span>
+{% endmacro %}
+
+{% macro explain(ids) %}
+<ul class="tree result-tree">
+  {% for c in ids %}{% set n = by_id[c] %}
+  <li>
+    {% if n.children %}
+    <details><summary>{{ row(n) }}</summary>{{ explain(n.children) }}</details>
+    {% else %}
+    <div class="leaf">{{ row(n) }}</div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+<p><a href="/debates/{{ d.id }}">→ חזרה לדיון</a></p>
+{% if r.preview %}<p class="notice" role="status"><strong>תצוגה מקדימה.</strong> התוצאה עדיין לא פורסמה ולא נשמרה. המשתתפים יראו אותה אחרי סגירת הדיון.</p>{% endif %}
+<section class="card">
+  <div class="scoreboard">
+    <div>
+      <p class="eyebrow">{{ "תוצאה זמנית" if r.preview else "תוצאה סופית" }}</p>
+      <h1 style="font-size:1.4rem">{{ d.title }}</h1>
+      <p class="winner {{ r.winner|lower }}">{{ winner_text[r.winner] }}</p>
+      <p class="muted" style="margin:0"><span class="tag claim-tag">טענה מרכזית</span> {{ claim.text }}</p>
+    </div>
+    <div>
+      <p class="muted" style="margin:0 0 .3rem">חוזק הטענה המרכזית</p>
+      <p class="big-num" dir="ltr" style="text-align:right">{{ "%.3f"|format(r.claim_strength) }}</p>
+      <div class="gauge" role="img" aria-label="חוזק {{ '%.3f'|format(r.claim_strength) }} מתוך 1. מעל 0.5 בעד מנצחת.">
+        <span class="fill" style="width:{{ (r.claim_strength * 100)|round(1) }}%"></span><span class="mid"></span>
+      </div>
+      <div class="gauge-labels"><span>0 · נגד</span><span>0.5</span><span>בעד · 1</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>השפעת הטיעונים</h2>
+    <p class="muted" style="margin-top:0">הטיעונים שהשפיעו הכי הרבה מופיעים ראשונים. לחצו על טיעון כדי לראות את התגובות אליו. ירוק מחזק את מה שהטיעון מגיב אליו, אדום מחליש.</p>
+    {% if claim.children %}{{ explain(claim.children) }}{% else %}<p class="empty">לא נוספו טיעונים, ולכן התוצאה היא תיקו.</p>{% endif %}
+  </section>
+  <div>
+    {% if r.my_feedback is defined %}
+    <section class="card">
+      <h2>הטיעונים שלי</h2>
+      {% if r.my_feedback %}
+      <ul class="list feedback">
+        {% for f in r.my_feedback %}{% set n = by_id[f.argument_id] %}
+        <li>
+          <span class="status {{ f.status|lower }}">{{ status_text[f.status] }}</span>
+          <span>{{ n.text }}</span>
+          <span class="nums">משקל {{ "%.3f"|format(n.base_weight) }} ← חוזק {{ "%.3f"|format(n.strength) }}</span>
+          {% for a in f.attackers %}<span class="nums">✕ תקף אותו: {{ a.text }} (חוזק {{ "%.3f"|format(a.strength) }})</span>{% endfor %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">לא כתבת טיעונים בדיון הזה.</p>{% endif %}
+    </section>
+    {% endif %}
+    <section class="card calc" aria-labelledby="calc-title">
+      <h2 id="calc-title">איך חושב החוזק הסופי</h2>
+      <p class="muted" style="margin-top:0">צומת ההחלטה הוא הטענה המרכזית. החוזק שלה מחושב מהחוזק של הטיעונים שמגיבים אליה ישירות:</p>
+      <ol class="calc-steps">
+        <li><span>משקל הבסיס של הטענה</span>
+          <code dir="ltr">τ = {{ "%.3f"|format(calc.v0) }}</code></li>
+        <li><span>תומכים ישירים (בעד):
+          {% for l, s in calc.supporters %}<span class="key-label pro mini">{{ l }}</span> {{ "%.3f"|format(s) }}{% if not loop.last %}, {% endif %}{% else %}אין{% endfor %}</span>
+          <code dir="ltr">v<sub>s</sub> = {% if calc.supporters %}1 − {% for l, s in calc.supporters %}(1 − {{ "%.3f"|format(s) }}){% endfor %} = {% endif %}{{ "%.3f"|format(calc.vs) }}</code></li>
+        <li><span>תוקפים ישירים (נגד):
+          {% for l, s in calc.attackers %}<span class="key-label con mini">{{ l }}</span> {{ "%.3f"|format(s) }}{% if not loop.last %}, {% endif %}{% else %}אין{% endfor %}</span>
+          <code dir="ltr">v<sub>a</sub> = {% if calc.attackers %}1 − {% for l, s in calc.attackers %}(1 − {{ "%.3f"|format(s) }}){% endfor %} = {% endif %}{{ "%.3f"|format(calc.va) }}</code></li>
+        <li><span>{% if calc.attack_wins %}v<sub>a</sub> ≥ v<sub>s</sub>, ולכן התקיפה מורידה מהמשקל{% else %}v<sub>s</sub> &gt; v<sub>a</sub>, ולכן התמיכה מעלה את המשקל{% endif %}</span>
+          {% if calc.attack_wins %}
+          <code dir="ltr">σ = τ − τ·(v<sub>a</sub> − v<sub>s</sub>) = {{ "%.3f"|format(calc.v0) }} − {{ "%.3f"|format(calc.v0) }}·({{ "%.3f"|format(calc.va) }} − {{ "%.3f"|format(calc.vs) }}) = {{ "%.3f"|format(calc.sigma) }}</code>
+          {% else %}
+          <code dir="ltr">σ = τ + (1 − τ)·(v<sub>s</sub> − v<sub>a</sub>) = {{ "%.3f"|format(calc.v0) }} + {{ "%.3f"|format(1 - calc.v0) }}·({{ "%.3f"|format(calc.vs) }} − {{ "%.3f"|format(calc.va) }}) = {{ "%.3f"|format(calc.sigma) }}</code>
+          {% endif %}</li>
+        <li class="calc-result"><span>{% if r.winner == "PRO" %}σ גדול מ-0.5, ולכן קבוצת בעד מנצחת{% elif r.winner == "CON" %}σ קטן מ-0.5, ולכן קבוצת נגד מנצחת{% else %}σ שווה ל-0.5, ולכן תיקו{% endif %}</span>
+          <code dir="ltr">σ = {{ "%.3f"|format(r.claim_strength) }}</code></li>
+      </ol>
+      <p class="muted" style="margin-bottom:0;font-size:.88rem">החוזק של כל טיעון מחושב באותה דרך מהתגובות אליו, מלמטה למעלה. התוצאה מבוססת על המשקלים שהמנחה קבע, ולא שיפוט אובייקטיבי.</p>
+    </section>
+  </div>
+</div>
+<p class="cite">שיטה: DF-QuAD · <span dir="ltr">{{ r.citation }}</span></p>
+{% endblock %}

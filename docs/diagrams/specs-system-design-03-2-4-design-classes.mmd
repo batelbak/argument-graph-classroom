@@ -1,0 +1,78 @@
+classDiagram
+  class AuthService {
+    +register(cmd, client_ip) UserView
+    +login(email, password) LoginResult
+    +logout(session_token)
+    +authenticate(session_token) User
+  }
+  class RateLimiter {
+    +check(key)
+    +record_failure(key)
+    +clear(key)
+  }
+  class DebateService {
+    +create(user, title, claim) DebateView
+    +list_for(user, status) list
+    +assign(user, debate_id, email, side) MembershipView
+    +close(user, debate_id) StoredResult
+  }
+  class ArgumentService {
+    +add(user, debate_id, text, target_id, relation) ArgumentView
+    +edit(user, debate_id, argument_id, text) ArgumentView
+    +delete(user, debate_id, argument_id)
+  }
+  class WeightService {
+    +set_weight(user, debate_id, node_id, weight) NodeWeightView
+  }
+  class GraphQuery {
+    +debate_view(user, debate_id) DebateGraphView
+  }
+  class ResultService {
+    +get_result(user, debate_id) ResultView
+    +build_snapshot(nodes) Snapshot
+  }
+  class Access {
+    +load_for_member(user, debate_id) DebateAccess
+  }
+  class Clock {
+    <<interface>>
+    +now() datetime
+  }
+  class UnitOfWork {
+    +begin_write()
+    +commit()
+    +rollback()
+  }
+  class dfquad {
+    <<module>>
+    +aggregate(values) float
+    +combine(v0, va, vs) float
+    +decide_winner(claim_strength) Winner
+    +compute(nodes) EngineResult
+  }
+  class tree {
+    <<module>>
+    +validate_tree(nodes) TreeCheck
+  }
+  class rules {
+    <<module>>
+    +allowed_relation(author_side, target_kind, target_side, relation) bool
+  }
+  AuthService --> RateLimiter
+  AuthService --> Clock
+  RateLimiter --> Clock
+  DebateService --> Access
+  DebateService --> ResultService : build_snapshot on close
+  DebateService --> UnitOfWork
+  DebateService --> Clock
+  ArgumentService --> Access
+  ArgumentService --> rules
+  ArgumentService --> tree
+  ArgumentService --> UnitOfWork
+  WeightService --> Access
+  WeightService --> UnitOfWork
+  GraphQuery --> Access
+  ResultService --> Access
+  ResultService --> dfquad
+  ResultService --> Clock
+  dfquad --> tree

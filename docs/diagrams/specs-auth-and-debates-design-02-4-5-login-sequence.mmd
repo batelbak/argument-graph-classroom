@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor U as User
+  participant W as web/auth
+  participant L as RateLimiter (memory)
+  participant A as AuthService
+  participant D as SQLite
+  U->>W: POST /api/auth/login with email and password
+  W->>L: rate_limit dependency - lock check for email read from raw body
+  alt locked
+    L-->>W: locked
+    W-->>U: TOO_MANY_ATTEMPTS 429
+  else not locked
+    W->>W: CSRF check, then body validation (422)
+    W->>A: login(email, password)
+    A->>D: find user by normalized email
+    A->>A: verify argon2id hash, or dummy hash if no user
+    alt wrong email or password
+      A->>L: record failure, lock on 5th failure
+      A-->>W: INVALID_CREDENTIALS 401
+    else correct
+      A->>L: clear failures
+      A->>D: INSERT session with token hash
+      A-->>W: user, session token
+      W-->>U: 200 with cookie db_session and a new db_csrf cookie
+    end
+  end

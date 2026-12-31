@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> LoggedOut
+  LoggedOut --> LoggedIn : correct password
+  LoggedOut --> Locked : 5th failure within 15 min
+  Locked --> LoggedOut : 15 min passed
+  LoggedIn --> LoggedIn : request within 60 min
+  LoggedIn --> LoggedOut : logout, or 60 min without a request

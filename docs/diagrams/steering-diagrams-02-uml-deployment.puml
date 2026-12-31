@@ -1,0 +1,23 @@
+@startuml
+node "User device" {
+  node "Web browser" {
+    artifact "HTML pages (Jinja2) + HTMX\n+ Cytoscape.js graph view" as ui
+  }
+}
+node "Application host (single machine or container)" {
+  node "Python 3.12 runtime (Uvicorn)" {
+    artifact "FastAPI app\n(HTML pages + /api JSON)" as api
+    artifact "DF-QuAD engine (module)" as eng
+  }
+  database "SQLite file" as db
+}
+node "Developer machine" {
+  node "Kiro IDE" {
+    artifact "debate-graph MCP server\n(Python, MCP SDK)" as mcp
+  }
+}
+ui --> api : HTTPS (pages, HTMX requests)
+api ..> eng : in-process call
+api --> db : SQLAlchemy (parameterized SQL)
+mcp --> api : /api JSON; tools: get_debate, add_argument,\nget_strength, find_unattacked
+@enduml

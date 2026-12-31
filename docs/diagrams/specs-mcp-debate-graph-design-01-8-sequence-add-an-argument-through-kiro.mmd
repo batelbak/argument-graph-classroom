@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor Dev as Developer
+  participant K as Kiro agent
+  participant M as MCP server
+  participant A as DebateBoard API
+  Dev->>K: Add a Con attack on argument 71 in debate 7
+  K->>M: add_argument(7, CON, 71, ATTACK, text)
+  M->>M: validate input
+  alt input invalid
+    M-->>K: INPUT_INVALID, no API call
+  else input valid
+    M->>A: GET /api/csrf and POST /api/auth/login as Con account, if no session yet
+    M->>A: POST /api/debates/7/arguments with CSRF header, timeout 5 s
+    alt API rejects
+      A-->>M: error code
+      M-->>K: tool error with the API code
+    else created
+      A-->>M: 201 new argument
+      M-->>K: argument as structured data
+    end
+  end
+  M->>M: append call log line
+  K-->>Dev: Shows the result

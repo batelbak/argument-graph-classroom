@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+actor Facilitator
+actor Participant
+rectangle DebateBoard {
+  usecase "Register / Log in" as UC1
+  usecase "Create debate\n(claim, teams)" as UC2
+  usecase "Assign participants\nto teams" as UC3
+  usecase "Add argument" as UC4
+  usecase "Link as support / attack" as UC5
+  usecase "Set base weight" as UC6
+  usecase "View argument graph" as UC7
+  usecase "Compute DF-QuAD result" as UC8
+  usecase "View result and explanation" as UC9
+  usecase "Close debate" as UC10
+  usecase "Browse closed debates" as UC11
+}
+Facilitator --> UC1
+Facilitator --> UC2
+Facilitator --> UC3
+Facilitator --> UC6
+Facilitator --> UC10
+Facilitator --> UC7
+Facilitator --> UC9
+Facilitator --> UC11
+Participant --> UC1
+Participant --> UC4
+Participant --> UC7
+Participant --> UC9
+Participant --> UC11
+UC4 ..> UC5 : <<include>>
+UC10 ..> UC8 : <<include>>
+UC9 ..> UC8 : <<include>>
+@enduml

@@ -1,0 +1,31 @@
+sequenceDiagram
+  actor F as Owner
+  participant B as Browser
+  participant W as web/debates
+  participant S as DebateService
+  participant R as ResultService
+  participant D as SQLite
+  F->>B: Click Close debate
+  B->>F: Dialog - irreversible, result becomes visible
+  F->>B: Confirm
+  B->>W: POST /debates/7/close with CSRF header
+  W->>S: close(user, 7)
+  S->>D: BEGIN IMMEDIATE
+  S->>D: load debate and membership
+  alt not a member
+    S-->>W: NOT_FOUND 404
+  else member but not owner
+    S-->>W: FORBIDDEN 403
+  else already CLOSED
+    S-->>W: DEBATE_CLOSED 409
+  else OPEN and owner
+    S->>D: load nodes
+    S->>R: build_snapshot(nodes)
+    R-->>S: snapshot
+    S->>D: INSERT results and result_nodes
+    S->>D: UPDATE debates SET status CLOSED
+    S->>D: COMMIT
+    S-->>W: stored result
+  end
+  W-->>B: result page, or error partial
+  Note over S,D: Any exception before COMMIT means ROLLBACK and the debate stays OPEN

@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> OPEN : create - REQ-DEB-1
+  OPEN --> OPEN : assign, arguments, weights, preview
+  OPEN --> OPEN : close failed and rolled back - REQ-DEB-9
+  OPEN --> CLOSED : close confirmed and result stored - REQ-DEB-7
+  CLOSED --> CLOSED : view only, every write gets 409 - REQ-DEB-10
+  CLOSED --> [*] : wiped at end of semester - REQ-NFR-23

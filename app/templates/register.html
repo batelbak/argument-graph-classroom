@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}הרשמה - DebateBoard{% endblock %}
+{% set labels = {"display_name": "שם תצוגה (1 עד 50 תווים)", "email": "אימייל (תקין ולא רשום כבר)", "password": "סיסמה (8 תווים לפחות)", "role": "תפקיד", "privacy_accepted": "אישור הודעת הפרטיות"} %}
+{% block content %}
+<div class="auth">
+  <section class="auth-hero">
+    <p class="eyebrow" style="color:#c7d2fe">הרשמה</p>
+    <h1>מצטרפים לדיון</h1>
+    <p>מנחים פותחים דיונים, משייכים משתתפים לקבוצות וקובעים משקלים. משתתפים כותבים טיעונים לקבוצה שלהם.</p>
+    <aside aria-labelledby="privacy-title" style="background:rgba(255,255,255,.12);border-radius:12px;padding:.9rem 1rem">
+      <h2 id="privacy-title" style="color:#fff;font-size:1rem">הודעת פרטיות</h2>
+      <ul style="margin:0">
+        <li><strong>מה נשמר:</strong> שם תצוגה, אימייל, תפקיד, שיוך לקבוצה בדיון, וטקסט הטיעונים שכתבת.</li>
+        <li><strong>מי רואה:</strong> רק המנחה והמשתתפים של אותו דיון.</li>
+        <li><strong>כמה זמן:</strong> הנתונים נשמרים עד סוף סמסטר הקורס ואז נמחקים.</li>
+        <li><strong>יצירת קשר:</strong> <span dir="ltr">{{ contact_email }}</span></li>
+      </ul>
+      <p style="margin:.5rem 0 0">זהו פרויקט קורס. נא להזין שם ואימייל מומצאים.</p>
+    </aside>
+  </section>
+  <section class="auth-form">
+    <h2>יצירת חשבון</h2>
+    {% if errors %}
+    <div class="err" role="alert">
+      <p style="margin:0">יש לתקן את השדות הבאים:</p>
+      <ul style="margin:.3rem 0 0">{% for f in errors %}<li>{{ labels.get(f, f) }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <form method="post" action="/register">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="display_name">שם תצוגה</label>
+      <input id="display_name" name="display_name" maxlength="50" required value="{{ form.get('display_name', '') }}">
+      <label for="email">אימייל</label>
+      <input id="email" name="email" type="email" required dir="ltr" value="{{ form.get('email', '') }}">
+      <label for="password">סיסמה</label>
+      <input id="password" name="password" type="password" minlength="8" required dir="ltr" autocomplete="new-password">
+      <fieldset>
+        <legend>תפקיד</legend>
+        <label class="choice"><input type="radio" name="role" value="FACILITATOR" required {% if form.get('role') == 'FACILITATOR' %}checked{% endif %}> מנחה</label>
+        <label class="choice"><input type="radio" name="role" value="PARTICIPANT" {% if form.get('role') == 'PARTICIPANT' %}checked{% endif %}> משתתף</label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="privacy_accepted" required> קראתי את הודעת הפרטיות ואני מסכים/ה</label>
+      <button type="submit" style="width:100%">הרשמה</button>
+    </form>
+    <p class="muted">כבר רשומים? <a href="/login">לכניסה</a></p>
+  </section>
+</div>
+{% endblock %}

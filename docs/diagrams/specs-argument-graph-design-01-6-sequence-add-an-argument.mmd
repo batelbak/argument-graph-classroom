@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor P as Pro participant
+  participant B as Browser
+  participant W as web/debate
+  participant S as ArgumentService
+  participant T as domain.tree and rules
+  participant D as SQLite
+  P->>B: Reply to argument 74 with text
+  B->>W: POST /debates/7/arguments with CSRF header
+  W->>W: validate text 1 to 500 after trim
+  W->>S: add(user, 7, text, 74, ATTACK)
+  S->>D: BEGIN IMMEDIATE
+  S->>D: load membership, debate status, all nodes of debate 7
+  S->>S: target 74 is among the loaded nodes
+  S->>T: allowed_relation(PRO, ARGUMENT, CON, ATTACK)
+  T-->>S: true
+  S->>T: validate_tree(loaded nodes plus the new node)
+  T-->>S: ok
+  S->>S: argument count is below 200
+  S->>D: INSERT node with side PRO and weight 0.5
+  S->>D: COMMIT
+  S-->>W: new argument
+  W-->>B: list partial and HX-Trigger graph-changed
+  B->>W: GET /api/debates/7
+  W-->>B: graph JSON
+  B->>B: redraw Cytoscape

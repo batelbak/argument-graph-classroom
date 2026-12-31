@@ -1,0 +1,18 @@
+# Secrets and local configuration (tech.md: never commit .env)
+.env
+
+# Python caches and virtual environment
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Test and coverage output
+.coverage
+htmlcov/
+
+# Local database files and logs (the demo database is created by seed-demo)
+*.db
+*.sqlite3
+logs/backups/

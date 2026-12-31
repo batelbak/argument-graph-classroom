@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}כניסה - DebateBoard{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="auth-hero">
+    <p class="eyebrow" style="color:#c7d2fe">ברוכים הבאים</p>
+    <h1>דיונים שאפשר לראות, להבין ולהכריע</h1>
+    <p>כל טיעון נכנס לגרף אחד: מי תומך במי ומי תוקף את מי. בסוף הדיון החוזק של כל עמדה מחושב בשיטה שקופה וקבועה מראש.</p>
+    <ul><li>גרף טיעונים חי לכל הכיתה</li><li>הכרעה מוסברת בשיטת DF-QuAD</li><li>משוב אישי לכל משתתף</li></ul>
+  </section>
+  <section class="auth-form">
+    <h2>כניסה לחשבון</h2>
+    {% if registered %}<p class="ok" role="status">ההרשמה הצליחה. אפשר להתחבר.</p>{% endif %}
+    {% if error == "TOO_MANY_ATTEMPTS" %}
+    <p class="err" role="alert">יותר מדי ניסיונות כושלים. נסו שוב בעוד 15 דקות.</p>
+    {% elif error %}
+    <p class="err" role="alert">האימייל או הסיסמה שגויים.</p>
+    {% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="email">אימייל</label>
+      <input id="email" name="email" type="email" required autocomplete="username" dir="ltr">
+      <label for="password">סיסמה</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password" dir="ltr">
+      <button type="submit" style="width:100%">כניסה</button>
+    </form>
+    <p class="muted">אין לך חשבון? <a href="/register">להרשמה</a></p>
+  </section>
+</div>
+{% endblock %}

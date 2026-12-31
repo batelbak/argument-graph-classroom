@@ -1,0 +1,11 @@
+{
+  "name": "replace_with_snake_case_name",
+  "description": "One sentence: what this scenario checks.",
+  "requirements": ["REQ-CALC-3"],
+  "claim": { "id": 1, "text": "Invented central claim" },
+  "arguments": [
+    { "id": 2, "side": "PRO", "target": 1, "relation": "SUPPORT", "weight": 0.5, "text": "Invented Pro argument" },
+    { "id": 3, "side": "CON", "target": 1, "relation": "ATTACK", "weight": 0.5, "text": "Invented Con argument" }
+  ],
+  "expected": {}
+}

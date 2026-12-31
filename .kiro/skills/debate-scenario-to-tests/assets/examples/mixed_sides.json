@@ -1,0 +1,20 @@
+{
+  "name": "mixed_sides",
+  "description": "Two Pro supporters and one Con attacker of the claim; Pro argument 11 is attacked by Con and supported by Pro, and the Con attacker 13 is attacked by Pro.",
+  "requirements": ["REQ-CALC-2", "REQ-CALC-3", "REQ-CALC-4", "REQ-CALC-11"],
+  "claim": { "id": 10, "text": "The school day should start at 9:00" },
+  "arguments": [
+    { "id": 11, "side": "PRO", "target": 10, "relation": "SUPPORT", "weight": 0.7, "text": "Teenagers sleep later" },
+    { "id": 12, "side": "PRO", "target": 10, "relation": "SUPPORT", "weight": 0.4, "text": "Fewer late arrivals" },
+    { "id": 13, "side": "CON", "target": 10, "relation": "ATTACK", "weight": 0.6, "text": "Parents start work earlier" },
+    { "id": 14, "side": "CON", "target": 11, "relation": "ATTACK", "weight": 0.5, "text": "Students would go to bed later too" },
+    { "id": 15, "side": "PRO", "target": 13, "relation": "ATTACK", "weight": 0.3, "text": "A morning club can cover the gap" },
+    { "id": 16, "side": "PRO", "target": 11, "relation": "SUPPORT", "weight": 0.9, "text": "Sleep research supports it" }
+  ],
+  "expected": {
+    "claim_strength": 0.736,
+    "winner": "PRO",
+    "strengths": { "10": 0.736, "11": 0.82, "13": 0.42 },
+    "impacts": { "11": 0.246 }
+  }
+}
